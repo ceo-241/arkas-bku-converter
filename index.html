@@ -1,0 +1,2669 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CEO 241 - Konversi Arkas</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
+    <style>
+        body {
+            background-color: #034940;
+            background-image: radial-gradient(rgba(255, 255, 255, 0.14) 1px, transparent 1px);
+            background-size: 10px 10px;
+            color: #ffffff;
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+        }
+        .header-bar {
+            background-color: #2b1e511e;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+            padding: 14px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .brand-logo {
+            width: auto;
+            height: 60px;
+            max-width: 120px;
+            object-fit: contain;
+            border-radius: 8px;
+            background-color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            padding: 4px;
+            box-sizing: border-box;
+            flex-shrink: 0;
+        }
+        .brand-title {
+            margin: 0;
+            font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+            font-size: 23px;
+            font-weight: 800;
+            letter-spacing: 0.6px;
+            line-height: 1.1;
+            background: linear-gradient(90deg, #ffffff 0%, #fde68a 65%, #f4c430 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.18);
+        }
+        .brand-subtitle {
+            margin: 3px 0 0;
+            font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 0.3px;
+            color: #cbd5e1;
+        }
+        .main-container {
+            flex: 1;
+            width: 100%;
+            max-width: 1440px;
+            margin: 0 auto;
+            padding: 20px 24px;
+            display: grid;
+            grid-template-columns: 330px 1fr;
+            gap: 24px;
+            box-sizing: border-box;
+        }
+        @media (max-width: 960px) {
+            .main-container { grid-template-columns: 1fr; }
+        }
+        .left-panel {
+            border-right: 1px solid rgba(255, 255, 255, 0.15);
+            padding-right: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+        .card-box {
+            background-color: rgba(16, 81, 125, 0.92);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 12px;
+            padding: 18px 20px;
+        }
+        .drop-box {
+            border: 2px dashed rgba(255, 255, 255, 0.35);
+            text-align: center;
+            cursor: pointer;
+            padding: 28px 22px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .drop-box #upload-title {
+            margin: 0 0 22px;
+            font-size: 16px;
+            font-weight: 700;
+            line-height: 1.35;
+        }
+        .drop-box #btn-pilih-file {
+            margin-top: 2px;
+            padding: 10px 26px;
+            border-radius: 999px;
+            font-size: 12px;
+        }
+        .drop-box:hover { border-color: #f4c430; }
+        .mode-switcher-box {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 6px;
+            padding: 8px;
+        }
+        .mode-switcher-box button {
+            padding: 8px 6px;
+            border-radius: 8px;
+            font-size: 11.5px;
+            font-weight: 700;
+            white-space: nowrap;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+        }
+        .btn-gold { background-color: #f4c430; color: #0f172a; font-weight: 700; border: none; cursor: pointer; }
+        .btn-mint { background-color: #6EE7B7; color: #0F172A; font-weight: 700; border: none; cursor: pointer; }
+        .btn-sky { background-color: #38BDF8; color: #0F172A; font-weight: 700; border: none; cursor: pointer; }
+        .btn-turquoise { background-color: #40E0D0; color: #0F172A; font-weight: 700; border: none; cursor: pointer; }
+        .btn-rose-gold { background-color: #B76E79; color: #ffffff; font-weight: 700; border: none; cursor: pointer; }
+        .btn-pink { background-color: #EC4899; color: #ffffff; font-weight: 700; border: none; cursor: pointer; }
+        .btn-bronze { background-color: #B87333; color: #ffffff; font-weight: 700; border: none; cursor: pointer; }
+        .btn-gold:hover { background-color: #eab308; }
+        .btn-nav { background-color: #125582; color: #ffffff; border: 1px solid rgba(255, 255, 255, 0.15); cursor: pointer; }
+        .btn-nav:hover { background-color: #19689d; }
+        .btn-tool {
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 11.5px;
+            font-weight: 700;
+            border: none;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            color: #ffffff;
+        }
+        .btn-green { background-color: #16a34a; }
+        .btn-green:hover { background-color: #15803d; }
+        .btn-red { background-color: #dc2626; }
+        .btn-red:hover { background-color: #b91c1c; }
+        .btn-blue { background-color: #2563eb; }
+        .btn-blue:hover { background-color: #201982; }
+
+        .white-board {
+            background-color: #ffffff;
+            color: #1e293b;
+            border-radius: 12px;
+            min-height: 480px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.22);
+        }
+        .arkas-table {
+            width: 100%;
+            min-width: 820px;
+            border-collapse: collapse;
+            font-size: 11.5px;
+            color: #1e293b;
+            background-color: #ffffff;
+            table-layout: fixed;
+        }
+        .arkas-table thead th {
+            position: sticky;
+            top: 0;
+            z-index: 2;
+            background-color: #f8fafc;
+            color: #1e293b;
+            font-weight: 700;
+            border-bottom: 1px solid #cbd5e1;
+            border-right: 1px solid #e2e8f0;
+            padding: 7px 6px;
+            text-align: center;
+            vertical-align: middle;
+            line-height: 1.3;
+        }
+        .arkas-table thead tr:first-child th[colspan] { background-color: #f1f5f9; }
+        .arkas-table tbody td {
+            border-bottom: 1px solid rgba(203, 213, 225, 0.65);
+            border-right: 1px solid rgba(203, 213, 225, 0.55);
+            padding: 6px 8px;
+            vertical-align: middle;
+            line-height: 1.35;
+        }
+        .arkas-table tbody td:last-child,
+        .arkas-table thead th:last-child { border-right: none; }
+
+        .row-pink { background-color: #f8d7da; color: #1e293b; font-weight: 600; }
+        .row-green { background-color: #d4edda; color: #1e293b; font-weight: 600; }
+        .row-orange { background-color: #ffecb3; color: #1e293b; font-weight: 600; }
+        .row-white { background-color: #ffffff; color: #334155; font-weight: 400; }
+        .row-white:hover { background-color: #f8fafc; }
+
+        .action-btn { border: none; background: transparent; cursor: pointer; padding: 2px 4px; font-size: 11px; border-radius: 4px; }
+        .action-btn:hover { background-color: #e2e8f0; }
+        .editable-cell:focus { outline: 2px solid #2563eb; background-color: #eff6ff; }
+        .left-panel .card-box {
+            background: linear-gradient(160deg, rgba(16, 185, 129, 0.24) 0%, rgba(109, 40, 217, 0.26) 100%) !important;
+            border: 1px solid rgba(255, 255, 255, 0.22) !important;
+            color: #ffffff !important;
+            backdrop-filter: blur(8px);
+        }
+        .left-panel .drop-box { border: 2px dashed rgba(244, 196, 48, 0.7) !important; }
+        .left-panel .drop-box:hover { border-color: #f4c430 !important; }
+        .left-panel .mode-switcher-box { background: rgba(15, 23, 42, 0.45) !important; }
+        .left-panel #drop-zone { background: rgba(30, 41, 59, 0.55) !important; }
+
+        .rkas-bulan-action-bar {
+            flex: 1 1 auto;
+            min-width: 460px;
+            width: 100%;
+            max-width: 100%;
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 10px;
+            background: rgba(15, 23, 42, 0.65);
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            padding: 12px 16px;
+            border-radius: 16px;
+            backdrop-filter: blur(6px);
+        }
+        .rkas-bulan-action-buttons {
+            display: flex;
+            flex-direction: row;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+            width: 100%;
+        }
+        .rkas-bulan-action-buttons .btn-rkas-modern {
+            white-space: nowrap;
+            flex: 0 0 auto;
+            font-size: 13px;
+            line-height: 1.3;
+            padding: 7px 14px;
+            border: none;
+            cursor: pointer;
+        }
+        .badge-status-koleksi {
+            display: inline-flex;
+            align-items: center;
+            width: fit-content;
+            max-width: 100%;
+            box-sizing: border-box;
+            padding: 7px 14px;
+            border-radius: 12px;
+            font-size: 13px;
+            line-height: 1.3;
+            font-weight: 600;
+            background: rgba(255, 255, 255, 0.08);
+        }
+        .btn-rkas-modern { border-radius: 999px; }
+        .btn-klik-dulu { background: linear-gradient(135deg, #fde047 0%, #f59e0b 100%); color: #0f172a; }
+        .btn-simpan-rekap { background: linear-gradient(135deg, #22d3ee 0%, #0284c7 100%); color: #ffffff; }
+        .btn-ekspor-gabungan { background: linear-gradient(135deg, #a78bfa 0%, #7c3aed 100%); color: #ffffff; }
+        .btn-reset-koleksi { background: linear-gradient(135deg, #f8fafc 0%, #cbd5e1 100%); color: #0f172a; }
+
+        body:not(.rkas-bulan-ready) #panel-koleksi-rkas,
+        body:not(.rkas-bulan-ready) #btn-download-rkas-bulan {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+    <header class="header-bar">
+        <div style="display:flex; align-items:center; gap:12px;">
+            <img src="./Logo%20CEO%20241.png" alt="Logo CEO 241" class="brand-logo">
+            <div>
+                <h1 class="brand-title">CEO 241</h1>
+                <p class="brand-subtitle">Konversi Arkas Sipbos &amp; Kwitansi</p>
+            </div>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" onclick="bukaTutorial()" class="btn-sky" style="padding:6px 14px; border-radius:6px; font-size:12px;">
+                <i class="fa-solid fa-circle-play"></i> Tutorial
+            </button>
+        </div>
+    </header>
+
+    <main class="main-container">
+        <div class="left-panel">
+            <div class="card-box mode-switcher-box">
+                <button type="button" id="tab-rkas" onclick="switchTab('RKAS')" class="btn-gold">
+                    <i class="fa-solid fa-table-columns"></i> RKAS
+                </button>
+                <button type="button" id="tab-rkas-bulan" onclick="switchTab('RKAS_BULAN')" class="btn-gold">
+                    <i class="fa-solid fa-receipt"></i> RKAS Bulan
+                </button>
+                <button type="button" id="tab-bku" onclick="switchTab('BKU')" class="btn-gold">
+                    <i class="fa-solid fa-book"></i> BKU
+                </button>
+            </div>
+
+            <div id="drop-zone" class="card-box drop-box">
+                <div style="width:44px; height:44px; background:#f4c430; color:#08385a; border-radius:50%; display:flex; align-items:center; justify-content:center; margin:0 auto 14px; font-size:18px;">
+                    <i class="fa-solid fa-arrow-up"></i>
+                </div>
+                <h2 id="upload-title">Unggah File RKAS Tahap</h2>
+                <p id="upload-subtitle" style="display:none; margin:0;"></p>
+                <input type="file" id="file-input" accept="application/pdf" style="display:none;">
+                <button type="button" id="btn-pilih-file" onclick="document.getElementById('file-input').click()" class="btn-turquoise">
+                    Pilih Dokumen RKAS
+                </button>
+            </div>
+
+            <!-- IDENTITAS RKAS & RKAS BULAN -->
+            <div id="card-identitas-rkas" class="card-box">
+                <div style="font-size:11px; font-weight:700; color:#f4c430; margin-bottom:14px; letter-spacing:0.5px;">
+                    <i class="fa-solid fa-circle-info"></i> IDENTITAS DOKUMEN TERBACA
+                </div>
+                <div style="font-size:12px; display:flex; flex-direction:column; gap:10px;">
+                    <div style="display:flex; justify-content:space-between; border-bottom:1px solid rgba(255,255,255,0.12); padding-bottom:8px;">
+                        <span style="color:#bfdbfe;">NPSN</span>
+                        <span id="info-npsn" style="font-weight:700;">-</span>
+                    </div>
+                    <div style="display:flex; justify-content:space-between; border-bottom:1px solid rgba(255,255,255,0.12); padding-bottom:8px;">
+                        <span style="color:#bfdbfe;">Nama Sekolah</span>
+                        <span id="info-sekolah" style="font-weight:700; text-align:right;">-</span>
+                    </div>
+                    <div id="row-info-bulan" style="display:none; justify-content:space-between; border-bottom:1px solid rgba(255,255,255,0.12); padding-bottom:8px;">
+                        <span style="color:#bfdbfe;">Bulan</span>
+                        <span id="info-bulan-rkas" style="font-weight:700;">-</span>
+                    </div>
+                    <div style="display:flex; justify-content:space-between;">
+                        <span style="color:#bfdbfe;">Kecamatan</span>
+                        <span id="info-kecamatan" style="font-weight:700;">-</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- IDENTITAS BKU -->
+            <div id="card-identitas-bku" class="card-box" style="display:none;">
+                <div style="font-size:11px; font-weight:700; color:#f4c430; margin-bottom:12px; letter-spacing:0.5px;">
+                    <i class="fa-solid fa-circle-info"></i> IDENTITAS BKU
+                </div>
+                <div style="font-size:12px; display:flex; flex-direction:column; gap:9px;">
+                    <div style="display:flex; justify-content:space-between; border-bottom:1px solid rgba(255,255,255,0.12); padding-bottom:7px;">
+                        <span style="color:#bfdbfe;">NPSN</span>
+                        <span id="bku-npsn" style="font-weight:700;">-</span>
+                    </div>
+                    <div style="display:flex; justify-content:space-between; border-bottom:1px solid rgba(255,255,255,0.12); padding-bottom:7px;">
+                        <span style="color:#bfdbfe;">Nama Sekolah</span>
+                        <span id="bku-sekolah" style="font-weight:700; text-align:right;">-</span>
+                    </div>
+                    <div style="display:flex; justify-content:space-between; border-bottom:1px solid rgba(255,255,255,0.12); padding-bottom:7px;">
+                        <span style="color:#bfdbfe;">Bulan</span>
+                        <span id="bku-bulan" style="font-weight:700;">-</span>
+                    </div>
+                    <div style="display:flex; justify-content:space-between; border-bottom:1px solid rgba(255,255,255,0.12); padding-bottom:7px;">
+                        <span style="color:#bfdbfe;">Desa/Kecamatan</span>
+                        <span id="bku-wilayah" style="font-weight:700; text-align:right;">-</span>
+                    </div>
+                    <div style="display:flex; justify-content:space-between;">
+                        <span style="color:#bfdbfe;">Sumber Dana</span>
+                        <span id="bku-sumber" style="font-weight:700; text-align:right;">-</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- KONTROL VALIDASI JUMLAH BKU -->
+            <div id="card-validasi-bku" class="card-box" style="display:none;">
+                <div style="font-size:11px; font-weight:700; color:#f4c430; margin-bottom:10px; letter-spacing:0.5px;">
+                    <i class="fa-solid fa-check-double"></i> KONTROL VALIDASI JUMLAH
+                </div>
+                <div style="font-size:11.5px; display:flex; flex-direction:column; gap:7px;">
+                    <div style="display:flex; justify-content:space-between; border-bottom:1px solid rgba(255,255,255,0.12); padding-bottom:6px;">
+                        <span style="color:#bfdbfe;">Total Penerimaan (PDF)</span>
+                        <span id="val-penerimaan-pdf" style="font-weight:700; color:#6ee7b7;">0</span>
+                    </div>
+                    <div style="display:flex; justify-content:space-between; border-bottom:1px solid rgba(255,255,255,0.12); padding-bottom:6px;">
+                        <span style="color:#bfdbfe;">Total Penerimaan (Tabel)</span>
+                        <span id="val-penerimaan" style="font-weight:700; color:#ffffff;">0</span>
+                    </div>
+                    <div style="display:flex; justify-content:space-between; border-bottom:1px solid rgba(255,255,255,0.12); padding-bottom:6px;">
+                        <span style="color:#bfdbfe;">Total Pengeluaran</span>
+                        <span id="val-pengeluaran" style="font-weight:700; color:#fca5a5;">0</span>
+                    </div>
+                    <div style="display:flex; justify-content:space-between;">
+                        <span style="color:#bfdbfe;">Saldo Akhir</span>
+                        <span id="val-saldo" style="font-weight:700; color:#f4c430;">0</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- LOG EKSTRAKSI -->
+            <div class="card-box" style="padding:14px 20px;">
+                <details>
+                    <summary style="font-size:11px; font-weight:700; color:#f4c430; cursor:pointer; display:flex; justify-content:space-between;">
+                        <span id="log-title"><i class="fa-solid fa-gear"></i> LOG EKSTRAKSI RKAS</span>
+                        <i class="fa-solid fa-chevron-down"></i>
+                    </summary>
+                    <div id="log-container" style="margin-top:10px; font-size:11px; font-family:monospace; background:#08385a; padding:10px; border-radius:6px; max-height:140px; overflow-y:auto; color:#6ee7b7;">
+                        Menunggu file PDF diunggah...
+                    </div>
+                </details>
+            </div>
+        </div>
+
+        <!-- PANEL KANAN -->
+        <div style="display:flex; flex-direction:column; min-width:0;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; flex-wrap:wrap; gap:8px;">
+                <h2 id="table-heading" style="margin:0; font-size:16px; font-weight:700;">
+                    <i class="fa-solid fa-table-cells"></i> RKAS Hasil Konversi
+                </h2>
+
+                <!-- Toolbar RKAS Tahap -->
+                <div id="toolbar-rkas">
+                    <button type="button" id="btn-download-rkas" onclick="exportRkasToExcel()" class="btn-gold" style="display:none; padding:6px 16px; border-radius:6px; font-size:12px; align-items:center; gap:6px;">
+                        <i class="fa-solid fa-file-excel"></i> Ekspor Excel
+                    </button>
+                </div>
+
+                <!-- Toolbar RKAS Bulan (Kwitansi) -->
+                <div id="toolbar-rkas-bulan" style="display:none; align-items:center; gap:8px; flex-wrap:wrap; flex:1 1 auto;">
+                    <div id="panel-koleksi-rkas" class="rkas-bulan-action-bar" style="display:none;">
+                        <div class="rkas-bulan-action-buttons">
+                            <button type="button" id="btn-download-rkas-bulan" onclick="exportRkasBulanToExcel()" class="btn-rkas-modern btn-klik-dulu" style="display:none;">
+                                <i class="fa-solid fa-bolt"></i> Klik Dulu
+                            </button>
+                            <button type="button" onclick="window.exportRkasTahunanGabunganToExcel()" class="btn-rkas-modern btn-ekspor-gabungan">
+                                <i class="fa-solid fa-file-excel"></i> Ekspor RKAS Bulan
+                            </button>
+                            <button type="button" onclick="window.resetKoleksiRkasBulan()" class="btn-rkas-modern btn-reset-koleksi">
+                                <i class="fa-solid fa-rotate-left"></i> Reset
+                            </button>
+                        </div>
+                        <div id="status-koleksi-rkas" class="badge-status-koleksi">
+                            Tersimpan: (belum ada)
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Toolbar BKU -->
+                <div id="toolbar-bku" style="display:none; gap:8px; align-items:center; flex-wrap:wrap;">
+                    <button type="button" onclick="tambahBarisBku()" class="btn-tool btn-blue">
+                        <i class="fa-solid fa-plus"></i> Baris
+                    </button>
+                    <button type="button" onclick="resetTampilan()" class="btn-tool btn-pink">
+                        <i class="fa-solid fa-rotate-right"></i> Reset
+                    </button>
+                    <button type="button" onclick="rapikanBku()" class="btn-tool btn-green">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i> Rapikan
+                    </button>
+                    <button type="button" onclick="exportBkuToExcel()" class="btn-rose-gold" style="padding:6px 14px; border-radius:6px; font-size:11.5px; display:inline-flex; align-items:center; gap:5px;">
+                        <i class="fa-solid fa-file-excel"></i> Ekspor Excel BKU Sipbos
+                    </button>
+                    <button type="button" id="btn-ekspor-kwitansi" onclick="eksporExcelBkuKwitansi()" class="btn-gold" style="background-color:#0ea5e9; color:#ffffff; border:none; padding:7px 14px; border-radius:8px; font-weight:700; cursor:pointer;">
+                        <i class="fa-solid fa-file-invoice"></i> Ekspor Excel BKU (Kwitansi)
+                    </button>
+                </div>
+            </div>
+
+            <div class="white-board">
+                <div id="empty-state" style="margin:auto; text-align:center; color:#94a3b8; padding:24px;">
+                    <i class="fa-solid fa-folder-open" style="font-size:56px; color:#cbd5e1; margin-bottom:10px;"></i>
+                    <p id="empty-text" style="margin:0; font-size:15px; font-weight:500; color:#64748b;">Belum Ada Data RKAS</p>
+                </div>
+
+                <!-- TABEL RKAS TAHAP (10 KOLOM) -->
+                <div id="table-wrapper-rkas" style="display:none; overflow:auto; max-height:540px; width:100%;">
+                    <table id="result-table-rkas" class="arkas-table">
+                        <colgroup>
+                            <col style="width: 44px;">
+                            <col style="width: 132px;">
+                            <col style="width: 72px;">
+                            <col style="width: auto;">
+                            <col style="width: 54px;">
+                            <col style="width: 62px;">
+                            <col style="width: 74px;">
+                            <col style="width: 82px;">
+                            <col style="width: 78px;">
+                            <col style="width: 78px;">
+                        </colgroup>
+                        <thead>
+                            <tr>
+                                <th rowspan="2">No.<br>Urut</th>
+                                <th rowspan="2">Kode Rekening</th>
+                                <th rowspan="2">Kode<br>Program</th>
+                                <th rowspan="2">Uraian</th>
+                                <th colspan="3">Rincian Perhitungan</th>
+                                <th rowspan="2">Jumlah</th>
+                                <th colspan="2">Tahap</th>
+                            </tr>
+                            <tr>
+                                <th style="top: 30px;">Volume</th>
+                                <th style="top: 30px;">Satuan</th>
+                                <th style="top: 30px;">Tarif<br>Harga</th>
+                                <th style="top: 30px;">1</th>
+                                <th style="top: 30px;">2</th>
+                            </tr>
+                        </thead>
+                        <tbody id="table-body-rkas"></tbody>
+                    </table>
+                </div>
+
+                <!-- TABEL RKAS BULAN / KWITANSI (9 KOLOM: TAMBAH BULAN) -->
+                <div id="table-wrapper-rkas-bulan" style="display:none; overflow:auto; max-height:540px; width:100%;">
+                    <table id="result-table-rkas-bulan" class="arkas-table">
+                        <colgroup>
+                            <col style="width: 48px;">
+                            <col style="width: 84px;">
+                            <col style="width: 132px;">
+                            <col style="width: 74px;">
+                            <col style="width: auto;">
+                            <col style="width: 58px;">
+                            <col style="width: 64px;">
+                            <col style="width: 80px;">
+                            <col style="width: 90px;">
+                        </colgroup>
+                        <thead>
+                            <tr>
+                                <th rowspan="2">No.<br>Urut</th>
+                                <th rowspan="2">Bulan</th>
+                                <th rowspan="2">Kode Rekening</th>
+                                <th rowspan="2">Kode<br>Program</th>
+                                <th rowspan="2">Uraian</th>
+                                <th colspan="3">Rincian Perhitungan</th>
+                                <th rowspan="2">Jumlah</th>
+                            </tr>
+                            <tr>
+                                <th style="top: 30px;">Volume</th>
+                                <th style="top: 30px;">Satuan</th>
+                                <th style="top: 30px;">Tarif<br>Harga</th>
+                            </tr>
+                        </thead>
+                        <tbody id="table-body-rkas-bulan"></tbody>
+                    </table>
+                </div>
+
+                <!-- TABEL BKU -->
+                <div id="table-wrapper-bku" style="display:none; overflow:auto; max-height:540px; width:100%;">
+                    <table id="result-table-bku" class="arkas-table">
+                        <colgroup>
+                            <col style="width: 84px;">
+                            <col style="width: 74px;">
+                            <col style="width: 126px;">
+                            <col style="width: 68px;">
+                            <col style="width: auto;">
+                            <col style="width: 86px;">
+                            <col style="width: 86px;">
+                            <col style="width: 88px;">
+                            <col style="width: 66px;">
+                        </colgroup>
+                        <thead>
+                            <tr>
+                                <th>Tanggal</th>
+                                <th>Kode<br>Kegiatan</th>
+                                <th>Kode Rekening</th>
+                                <th>No.<br>Bukti</th>
+                                <th>Uraian</th>
+                                <th>Penerimaan</th>
+                                <th>Pengeluaran</th>
+                                <th>Saldo</th>
+                                <th>Aksi</th>
+                            </tr>
+                            <tr style="background:#f1f5f9;">
+                                <th style="top:34px; font-size:10.5px;">1</th>
+                                <th style="top:34px; font-size:10.5px;">2</th>
+                                <th style="top:34px; font-size:10.5px;">3</th>
+                                <th style="top:34px; font-size:10.5px;">4</th>
+                                <th style="top:34px; font-size:10.5px;">5</th>
+                                <th style="top:34px; font-size:10.5px;">6</th>
+                                <th style="top:34px; font-size:10.5px;">7</th>
+                                <th style="top:34px; font-size:10.5px;">8</th>
+                                <th style="top:34px; font-size:10.5px;">-</th>
+                            </tr>
+                        </thead>
+                        <tbody id="table-body-bku"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer style="text-align:center; font-size:11px; color:#bfdbfe; padding:14px; border-top:1px solid rgba(255,255,255,0.12);">
+        Data Anda tidak kami simpan. Keamanan dan privasi Anda terjamin sepenuhnya saat menggunakan layanan kami | <strong style="color:#eef107;">CEO 241</strong> © 2027
+    </footer>
+
+    <script>
+        pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+        let currentMode = 'RKAS';
+        let rkasData = [];
+        let rkasBulanData = [];
+        let bkuData = [];
+
+        window.rkasBulanKoleksi = window.rkasBulanKoleksi || {};
+        window.rkasBulanMeta = window.rkasBulanMeta || {};
+        window.__rkasBulanBaruDireset = false;
+
+        const DAFTAR_BULAN = [
+            'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+            'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
+        ];
+
+        function deteksiBulanDariTeks(teks) {
+            const s = String(teks || '').replace(/\u00a0/g, ' ').replace(/\s+/g, ' ').trim();
+            if (!s) return null;
+            const mLabel = s.match(new RegExp(`(?:bulan|periode|triwulan)?\\s*[:\\-–—]?\\s*(${DAFTAR_BULAN.join('|')})(?:\\s+(20\\d{2}))?`, 'i'));
+            const mAny = mLabel || s.match(new RegExp(`\\b(${DAFTAR_BULAN.join('|')})\\b(?:\\s+(20\\d{2}))?`, 'i'));
+            if (mAny) {
+                return {
+                    bulan: mAny[1].charAt(0).toUpperCase() + mAny[1].slice(1).toLowerCase(),
+                    tahun: mAny[2] || String(new Date().getFullYear())
+                };
+            }
+            const mapAngka = {
+                '01': 'Januari', '02': 'Februari', '03': 'Maret', '04': 'April',
+                '05': 'Mei', '06': 'Juni', '07': 'Juli', '08': 'Agustus',
+                '09': 'September', '10': 'Oktober', '11': 'November', '12': 'Desember'
+            };
+            const mAngka = s.match(/(?:bulan[_\s-]?|20\d{2}[_\s-])(0[1-9]|1[0-2])(?=[_\s.-]|$)/i);
+            if (mAngka) {
+                const mThn = s.match(/\b(20\d{2})\b/);
+                return { bulan: mapAngka[mAngka[1]], tahun: mThn ? mThn[1] : String(new Date().getFullYear()) };
+            }
+            return null;
+        }
+
+        window.setSumberFileRkasBulan = function (file, extractedText = '') {
+            if (!file) return;
+            const info = deteksiBulanDariTeks(extractedText) || deteksiBulanDariTeks(file.name);
+            window.rkasBulanMeta = {
+                fileName: file.name,
+                extractedText: String(extractedText || '').slice(0, 6000),
+                bulan: info?.bulan || window.rkasBulanAktif || '',
+                tahun: info?.tahun || window.tahunRkasBulanAktif || String(new Date().getFullYear()),
+                updatedAt: Date.now()
+            };
+            if (info?.bulan) {
+                window.rkasBulanAktif = info.bulan;
+                window.tahunRkasBulanAktif = info.tahun;
+                const elBln = document.getElementById('info-bulan-rkas');
+                if (elBln) elBln.innerText = `${info.bulan} ${info.tahun}`.toUpperCase();
+            }
+        };
+
+        window.setVisibilitasAksiRkasBulan = function (tampilkan) {
+            const ada = Boolean(tampilkan);
+            document.body.classList.toggle('rkas-bulan-ready', ada);
+            const panel = document.getElementById('panel-koleksi-rkas');
+            const btnKlik = document.getElementById('btn-download-rkas-bulan');
+            if (panel) panel.style.display = (currentMode === 'RKAS_BULAN' && ada) ? 'flex' : 'none';
+            if (btnKlik) btnKlik.style.display = 'none';
+        };
+
+        window.renderStatusKoleksiRkas = function () {
+            const el = document.getElementById('status-koleksi-rkas');
+            if (!el) return;
+            const kolektor = window.rkasBulanKoleksi || {};
+            const ada = DAFTAR_BULAN.filter((b) => Array.isArray(kolektor[b]?.rows) && kolektor[b].rows.length > 0);
+            el.textContent = ada.length
+                ? `Terupload (${ada.length} bulan): ` + ada.map((b) => `${b} (${kolektor[b].rows.length})`).join(', ')
+                : 'Terupload: (belum ada)';
+        };
+
+        window.simpanSnapshotWhiteBoard = function () {
+            const board = document.querySelector('.white-board');
+            if (board && !board.dataset.initialHtml) {
+                board.dataset.initialHtml = board.innerHTML;
+            }
+        };
+
+        window.pulihkanWhiteBoardAwal = function () {
+            const board = document.querySelector('.white-board');
+            if (!board) return;
+            if (board.dataset.initialHtml) {
+                board.innerHTML = board.dataset.initialHtml;
+            }
+        };
+
+        document.addEventListener('DOMContentLoaded', function () {
+            window.simpanSnapshotWhiteBoard();
+            window.renderStatusKoleksiRkas();
+            switchTab('RKAS');
+        });
+
+        window.resetKoleksiRkasBulan = function () {
+            window.__rkasBulanBaruDireset = true;
+            window.rkasBulanKoleksi = {};
+            window.rkasBulanData = [];
+            rkasBulanData = [];
+            window.rkasBulanAktif = '';
+            window.rkasBulanMeta = {};
+
+            const inputFile = document.getElementById('file-input');
+            if (inputFile) inputFile.value = '';
+
+            ['npsn', 'sekolah', 'kecamatan', 'bulan-rkas'].forEach((id) => {
+                const el = document.getElementById(`info-${id}`);
+                if (el) el.textContent = '-';
+            });
+
+            const tbody = document.getElementById('table-body-rkas-bulan');
+            if (tbody) tbody.innerHTML = '';
+            const wrapper = document.getElementById('table-wrapper-rkas-bulan');
+            if (wrapper) wrapper.style.display = 'none';
+            const emptyState = document.getElementById('empty-state');
+            if (emptyState) {
+                emptyState.style.display = 'block';
+                document.getElementById('empty-text').innerText = 'Belum Ada Data RKAS Bulan';
+            }
+
+            window.renderStatusKoleksiRkas();
+            window.setVisibilitasAksiRkasBulan(false);
+        };
+
+        function switchTab(mode) {
+            currentMode = mode;
+            const tabRkas = document.getElementById('tab-rkas');
+            const tabRkasBulan = document.getElementById('tab-rkas-bulan');
+            const tabBku = document.getElementById('tab-bku');
+            const fileInput = document.getElementById('file-input');
+
+            tabRkas.className = (mode === 'RKAS') ? "btn-turquoise" : "btn-gold";
+            tabRkasBulan.className = (mode === 'RKAS_BULAN') ? "btn-turquoise" : "btn-gold";
+            tabBku.className = (mode === 'BKU') ? "btn-turquoise" : "btn-gold";
+
+            if (fileInput) {
+                if (mode === 'RKAS_BULAN') fileInput.setAttribute('multiple', 'multiple');
+                else fileInput.removeAttribute('multiple');
+            }
+
+            document.getElementById('table-wrapper-rkas').style.display = 'none';
+            document.getElementById('table-wrapper-rkas-bulan').style.display = 'none';
+            document.getElementById('table-wrapper-bku').style.display = 'none';
+            document.getElementById('toolbar-rkas').style.display = 'none';
+            document.getElementById('toolbar-rkas-bulan').style.display = 'none';
+            document.getElementById('toolbar-bku').style.display = 'none';
+            document.getElementById('panel-koleksi-rkas').style.display = 'none';
+
+            if (mode === 'RKAS') {
+                document.getElementById('upload-title').innerText = "Unggah File RKAS Tahap";
+                document.getElementById('upload-subtitle').innerText = "Format PDF RKAS Versi Tahap";
+                document.getElementById('btn-pilih-file').innerText = "Pilih Dokumen RKAS";
+                document.getElementById('table-heading').innerHTML = '<i class="fa-solid fa-table-cells"></i> RKAS Hasil Konversi';
+                document.getElementById('log-title').innerHTML = '<i class="fa-solid fa-gear"></i> LOG EKSTRAKSI RKAS';
+
+                document.getElementById('card-identitas-rkas').style.display = 'block';
+                document.getElementById('row-info-bulan').style.display = 'none';
+                document.getElementById('card-identitas-bku').style.display = 'none';
+                document.getElementById('card-validasi-bku').style.display = 'none';
+                document.getElementById('toolbar-rkas').style.display = 'block';
+
+                if (rkasData.length > 0) {
+                    document.getElementById('empty-state').style.display = 'none';
+                    document.getElementById('table-wrapper-rkas').style.display = 'block';
+                    document.getElementById('btn-download-rkas').style.display = 'inline-flex';
+                } else {
+                    document.getElementById('empty-state').style.display = 'block';
+                    document.getElementById('empty-text').innerText = "Belum Ada Data RKAS";
+                    document.getElementById('btn-download-rkas').style.display = 'none';
+                }
+            } else if (mode === 'RKAS_BULAN') {
+                document.getElementById('upload-title').innerText = "Unggah File RKAS Bulan (Bisa Multi-File)";
+                document.getElementById('upload-subtitle').innerText = "Format PDF RKAS Bulanan (Untuk Rencana Kwitansi)";
+                document.getElementById('btn-pilih-file').innerText = "Pilih RKAS Bulan";
+                document.getElementById('table-heading').innerHTML = '<i class="fa-solid fa-receipt"></i> RKAS Bulan Hasil Konversi';
+                document.getElementById('log-title').innerHTML = '<i class="fa-solid fa-gear"></i> LOG EKSTRAKSI RKAS BULAN';
+
+                document.getElementById('card-identitas-rkas').style.display = 'block';
+                document.getElementById('row-info-bulan').style.display = 'flex';
+                document.getElementById('card-identitas-bku').style.display = 'none';
+                document.getElementById('card-validasi-bku').style.display = 'none';
+                document.getElementById('toolbar-rkas-bulan').style.display = 'flex';
+
+                const punyaKoleksi = DAFTAR_BULAN.some((b) => Array.isArray(window.rkasBulanKoleksi?.[b]?.rows) && window.rkasBulanKoleksi[b].rows.length > 0);
+                if (punyaKoleksi || rkasBulanData.length > 0) {
+                    renderGabunganRkasBulanDariKoleksi();
+                    window.setVisibilitasAksiRkasBulan(true);
+                } else {
+                    document.getElementById('empty-state').style.display = 'block';
+                    document.getElementById('empty-text').innerText = "Belum Ada Data RKAS Bulan";
+                    window.setVisibilitasAksiRkasBulan(false);
+                }
+                window.renderStatusKoleksiRkas();
+            } else {
+                document.getElementById('upload-title').innerText = "Unggah File BKU";
+                document.getElementById('upload-subtitle').innerText = "Format PDF Buku Kas Umum";
+                document.getElementById('btn-pilih-file').innerText = "Pilih Dokumen BKU";
+                document.getElementById('table-heading').innerHTML = '<i class="fa-solid fa-table-cells"></i> BKU Hasil Konversi';
+                document.getElementById('log-title').innerHTML = '<i class="fa-solid fa-gear"></i> LOG EKSTRAKSI BKU';
+
+                document.getElementById('card-identitas-rkas').style.display = 'none';
+                document.getElementById('card-identitas-bku').style.display = 'block';
+                document.getElementById('card-validasi-bku').style.display = 'block';
+                document.getElementById('toolbar-bku').style.display = 'flex';
+
+                if (bkuData.length > 0) {
+                    document.getElementById('empty-state').style.display = 'none';
+                    document.getElementById('table-wrapper-bku').style.display = 'block';
+                } else {
+                    document.getElementById('empty-state').style.display = 'block';
+                    document.getElementById('empty-text').innerText = "Belum Ada Data BKU";
+                }
+            }
+        }
+
+        const fileInput = document.getElementById('file-input');
+        const dropZone = document.getElementById('drop-zone');
+
+        fileInput.addEventListener('change', async function (e) {
+            const files = Array.from(e.target.files || []).filter((f) => /\.pdf$/i.test(f.name) || f.type === 'application/pdf');
+            if (!files.length) return;
+            if (currentMode === 'RKAS_BULAN') {
+                await prosesBatchRkasBulan(files);
+            } else {
+                await prosesPDF(files[0]);
+            }
+            e.target.value = '';
+        });
+
+        dropZone.addEventListener('dragover', function (e) {
+            e.preventDefault();
+            dropZone.style.borderColor = '#f4c430';
+        });
+
+        dropZone.addEventListener('dragleave', function () {
+            dropZone.style.borderColor = 'rgba(255, 255, 255, 0.35)';
+        });
+
+        dropZone.addEventListener('drop', async function (e) {
+            e.preventDefault();
+            dropZone.style.borderColor = 'rgba(255, 255, 255, 0.35)';
+            const files = Array.from(e.dataTransfer?.files || []).filter((f) => /\.pdf$/i.test(f.name) || f.type === 'application/pdf');
+            if (!files.length) return;
+            if (currentMode === 'RKAS_BULAN') {
+                await prosesBatchRkasBulan(files);
+            } else {
+                await prosesPDF(files[0]);
+            }
+        });
+
+        async function ekstrakPdfKeRows(file, opts = {}) {
+            const appendLog = Boolean(opts.appendLog);
+            if (!appendLog) document.getElementById('log-container').innerHTML = '';
+            tambahLog('Membaca file: ' + file.name + '...');
+
+            const arrayBuffer = await file.arrayBuffer();
+            const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+
+            let fullText = '';
+            let allRows = [];
+
+            for (let p = 1; p <= pdf.numPages; p++) {
+                const page = await pdf.getPage(p);
+                const textContent = await page.getTextContent();
+                fullText += '\n--- HALAMAN ' + p + ' ---\n' + textContent.items.map((it) => it.str).join(' ');
+
+                let lines = [];
+                textContent.items.forEach((item) => {
+                    const str = item.str.trim();
+                    if (!str) return;
+                    const x = item.transform[4];
+                    const y = item.transform[5];
+                    let line = lines.find((l) => Math.abs(l.y - y) <= 3.5);
+                    if (!line) {
+                        line = { y, items: [] };
+                        lines.push(line);
+                    }
+                    line.items.push({ x, str });
+                });
+
+                lines.sort((a, b) => b.y - a.y);
+                lines.forEach((l) => {
+                    l.items.sort((a, b) => a.x - b.x);
+                    l.page = p;
+                    allRows.push(l);
+                });
+                tambahLog('Halaman ' + p + ' dari ' + pdf.numPages + ' selesai dipetakan.');
+            }
+            return { fullText, allRows };
+        }
+
+        async function prosesPDF(file) {
+            try {
+                const { fullText, allRows } = await ekstrakPdfKeRows(file, { appendLog: false });
+                if (currentMode === 'RKAS') {
+                    ekstrakIdentitasRkas(fullText);
+                    parsingRkasKoordinat(allRows);
+                } else if (currentMode === 'RKAS_BULAN') {
+                    ekstrakIdentitasRkas(fullText);
+                    window.setSumberFileRkasBulan(file, fullText);
+                    const parsed = parseRkasBulanRows(allRows);
+                    const info = deteksiBulanDariTeks(fullText) || deteksiBulanDariTeks(file.name) || { bulan: 'Januari', tahun: String(new Date().getFullYear()) };
+                    window.rkasBulanKoleksi[info.bulan] = {
+                        bulan: info.bulan,
+                        tahun: info.tahun,
+                        fileName: file.name,
+                        rows: parsed.map((r) => [r.noUrut, r.kodeRekening, r.kodeProgram, r.uraian, r.volume, r.satuan, r.tarifHarga, r.jumlah])
+                    };
+                    renderGabunganRkasBulanDariKoleksi();
+                    window.renderStatusKoleksiRkas();
+                    window.setVisibilitasAksiRkasBulan(true);
+                } else {
+                    ekstrakIdentitasBku(fullText);
+                    parsingBkuKoordinat(allRows);
+                }
+            } catch (err) {
+                alert('Terjadi kesalahan saat membaca file PDF: ' + err.message);
+                console.error(err);
+            }
+        }
+
+        async function prosesBatchRkasBulan(files) {
+            window.__rkasBulanBaruDireset = false;
+            document.getElementById('log-container').innerHTML = '';
+            let berhasil = 0;
+
+            for (let i = 0; i < files.length; i++) {
+                const file = files[i];
+                try {
+                    const { fullText, allRows } = await ekstrakPdfKeRows(file, { appendLog: true });
+                    ekstrakIdentitasRkas(fullText);
+                    window.setSumberFileRkasBulan(file, fullText);
+
+                    const parsed = parseRkasBulanRows(allRows);
+                    if (!parsed.length) {
+                        tambahLog('PERINGATAN: Tidak ada baris berkode rekening pada ' + file.name);
+                        continue;
+                    }
+
+                    const info = deteksiBulanDariTeks(fullText) || deteksiBulanDariTeks(file.name) || {
+                        bulan: `Bulan_${i + 1}`,
+                        tahun: String(new Date().getFullYear())
+                    };
+                    window.tahunRkasBulanAktif = info.tahun;
+                    window.rkasBulanKoleksi[info.bulan] = {
+                        bulan: info.bulan,
+                        tahun: info.tahun,
+                        fileName: file.name,
+                        rows: parsed.map((r) => [r.noUrut, r.kodeRekening, r.kodeProgram, r.uraian, r.volume, r.satuan, r.tarifHarga, r.jumlah])
+                    };
+                    berhasil += 1;
+                    tambahLog(`SUKSES! ${info.bulan}: ${parsed.length} baris dari ${file.name}`);
+                } catch (err) {
+                    console.error(err);
+                    tambahLog(`ERROR pada ${file.name}: ${err.message}`);
+                }
+            }
+
+            if (berhasil > 0) {
+                renderGabunganRkasBulanDariKoleksi();
+                window.renderStatusKoleksiRkas();
+                window.setVisibilitasAksiRkasBulan(true);
+            } else {
+                alert('Tidak ada baris RKAS Bulan berkode rekening yang terbaca dari file PDF.');
+            }
+        }
+
+        function renderGabunganRkasBulanDariKoleksi() {
+            const kolektor = window.rkasBulanKoleksi || {};
+            const keys = [
+                ...DAFTAR_BULAN.filter((b) => Array.isArray(kolektor[b]?.rows) && kolektor[b].rows.length > 0),
+                ...Object.keys(kolektor).filter((k) => !DAFTAR_BULAN.includes(k) && Array.isArray(kolektor[k]?.rows) && kolektor[k].rows.length > 0)
+            ];
+
+            const gabungan = [];
+            keys.forEach((bulan) => {
+                (kolektor[bulan].rows || []).forEach((row) => {
+                    const [noUrut, kodeRekening, kodeProgram, uraian, volume, satuan, tarifHarga, jumlahRaw] = row;
+                    const volNum = Number(volume);
+                    const tarifNum = Number(tarifHarga);
+                    const jumlah = (Number.isFinite(volNum) && Number.isFinite(tarifNum))
+                        ? volNum * tarifNum
+                        : (Number(jumlahRaw) || 0);
+                    gabungan.push({
+                        noUrut,
+                        bulan,
+                        kodeRekening,
+                        kodeProgram,
+                        uraian,
+                        volume: Number.isFinite(volNum) ? volNum : '',
+                        satuan: satuan || '',
+                        tarifHarga: Number.isFinite(tarifNum) ? tarifNum : '',
+                        jumlah,
+                        colorType: 'white'
+                    });
+                });
+            });
+
+            rkasBulanData = gabungan;
+            window.rkasBulanData = gabungan;
+            tampilkanTabelRkasBulan(gabungan);
+        }
+
+        // ==========================================
+        // BAGIAN 1: LOGIKA RKAS TAHAP & RKAS BULAN
+        // ==========================================
+        function ekstrakIdentitasRkas(text) {
+            const npsnMatch = text.match(/NPSN\s*:\s*(\d{8})/i);
+            let sekolah = 'Tidak terdeteksi';
+            const footerSekolahMatch = text.match(/Nama Sekolah\s*:\s*([A-Z0-9\s\.\-]+?)(?=\s*---|\s*Halaman|\s*No\. Urut|$)/i);
+            if (footerSekolahMatch && footerSekolahMatch[1].indexOf('Alamat') === -1) {
+                sekolah = footerSekolahMatch[1].trim();
+            } else {
+                const headerSekolahMatch = text.match(/(?:Tahap|Bulan)\s*:\s*:\s*([A-Z0-9\s\.\-]+?)(?=\s+Dusun|\s+Jalan|\s+Jl\.|\s+Desa|\s+Kel\.|\s+Kec\.)/i);
+                if (headerSekolahMatch) sekolah = headerSekolahMatch[1].trim();
+            }
+            const kecMatch = text.match(/Kec\.\s*([A-Za-z\s]+?)(?=\s+Kab\.|\s+Kota|\s*,|\s*\d{2}\s+[A-Za-z]+\s+\d{4}|$)/i);
+            const infoBulan = deteksiBulanDariTeks(text);
+
+            document.getElementById('info-npsn').innerText = npsnMatch ? npsnMatch[1] : 'Tidak terdeteksi';
+            document.getElementById('info-sekolah').innerText = sekolah;
+            document.getElementById('info-kecamatan').innerText = kecMatch ? kecMatch[1].trim().toUpperCase() : 'Tidak terdeteksi';
+            document.getElementById('info-bulan-rkas').innerText = infoBulan ? `${infoBulan.bulan} ${infoBulan.tahun}`.toUpperCase() : '-';
+        }
+
+        function parsingRkasKoordinat(allRows) {
+            rkasData = [];
+            let xNoMax = 55, xRekMax = 135, xProgMax = 185, xUraianMax = 455;
+            let xVolMax = 495, xSatMax = 545, xTarifMax = 610, xJumlahMax = 685, xT1Max = 755;
+
+            for (let i = 0; i < allRows.length; i++) {
+                const items = allRows[i].items;
+                if (items.find((it) => /^5\.\d\.\d{2}/.test(it.str.trim()))) {
+                    const sorted = items.slice().sort((a, b) => a.x - b.x);
+                    if (sorted.length >= 9) {
+                        const [xNo, xRek, xProg, xUraian] = [sorted[0].x, sorted[1].x, sorted[2].x, sorted[3].x];
+                        const n = sorted.length;
+                        const [xT2, xT1, xJml, xTrf, xSat, xVol] = [sorted[n - 1].x, sorted[n - 2].x, sorted[n - 3].x, sorted[n - 4].x, sorted[n - 5].x, sorted[n - 6].x];
+                        if (xNo < xRek && xRek < xProg && xProg < xUraian && xUraian < xVol && xVol < xSat && xSat < xTrf && xTrf < xJml && xJml < xT1 && xT1 < xT2) {
+                            xNoMax = (xNo + xRek) / 2; xRekMax = (xRek + xProg) / 2; xProgMax = (xProg + xUraian) / 2;
+                            xUraianMax = xVol - 15; xVolMax = (xVol + xSat) / 2; xSatMax = (xSat + xTrf) / 2;
+                            xTarifMax = (xTrf + xJml) / 2; xJumlahMax = (xJml + xT1) / 2; xT1Max = (xT1 + xT2) / 2;
+                            break;
+                        }
+                    }
+                }
+            }
+
+            let inBelanjaSection = false;
+            let currentItem = null;
+
+            for (let i = 0; i < allRows.length; i++) {
+                const row = allRows[i];
+                const fullLineStr = row.items.map((it) => it.str).join(' ');
+                if (/B\.\s*BELANJA/i.test(fullLineStr)) { inBelanjaSection = true; continue; }
+
+                const cNo = [], cRek = [], cProg = [], cUraian = [], cVol = [], cSat = [], cTarif = [], cJumlah = [], cT1 = [], cT2 = [];
+                row.items.forEach((it) => {
+                    const x = it.x;
+                    if (x < xNoMax) cNo.push(it.str);
+                    else if (x < xRekMax) cRek.push(it.str);
+                    else if (x < xProgMax) cProg.push(it.str);
+                    else if (x < xUraianMax) cUraian.push(it.str);
+                    else if (x < xVolMax) cVol.push(it.str);
+                    else if (x < xSatMax) cSat.push(it.str);
+                    else if (x < xTarifMax) cTarif.push(it.str);
+                    else if (x < xJumlahMax) cJumlah.push(it.str);
+                    else if (x < xT1Max) cT1.push(it.str);
+                    else cT2.push(it.str);
+                });
+
+                const noStr = cNo.join('').replace(/\s+/g, '').trim();
+                const isNewRow = /^\d+\.$/.test(noStr);
+                if (!inBelanjaSection && noStr === '1.') inBelanjaSection = true;
+                if (!inBelanjaSection) continue;
+                if (/No\.?\s*Urut|Kode\s*Rekening|Kode\s*Program|Rincian\s*Perhitungan|Kertas\s*Kerja|Halaman\s+\d+\s+dari|Volume\s+Satuan|Tarif\s+Harga/i.test(fullLineStr)) continue;
+                if (!isNewRow && /^Jumlah\b/i.test(cUraian.join(' ').trim())) break;
+
+                if (isNewRow) {
+                    if (currentItem) rkasData.push(currentItem);
+                    currentItem = {
+                        noUrut: noStr,
+                        kodeRekening: cRek.join('').replace(/\s+/g, ''),
+                        kodeProgram: cProg.join(' ').trim(),
+                        uraian: cUraian.join(' ').trim(),
+                        volume: cVol.join('').trim(),
+                        satuan: cSat.join(' ').trim(),
+                        tarifHarga: cTarif.join('').replace(/\./g, '').trim(),
+                        jumlah: cJumlah.join('').replace(/\./g, '').trim(),
+                        tahap1: cT1.join('').replace(/\./g, '').trim(),
+                        tahap2: cT2.join('').replace(/\./g, '').trim()
+                    };
+                } else if (currentItem) {
+                    if (cRek.length) currentItem.kodeRekening += cRek.join('').replace(/\s+/g, '');
+                    if (cProg.length) currentItem.kodeProgram += ' ' + cProg.join(' ').trim();
+                    if (cUraian.length) currentItem.uraian += ' ' + cUraian.join(' ').trim();
+                    if (cVol.length && currentItem.volume === '') currentItem.volume = cVol.join('').trim();
+                    if (cSat.length) currentItem.satuan += ' ' + cSat.join(' ').trim();
+                    if (cTarif.length && currentItem.tarifHarga === '') currentItem.tarifHarga = cTarif.join('').replace(/\./g, '').trim();
+                    if (cJumlah.length && currentItem.jumlah === '') currentItem.jumlah = cJumlah.join('').replace(/\./g, '').trim();
+                    if (cT1.length && currentItem.tahap1 === '') currentItem.tahap1 = cT1.join('').replace(/\./g, '').trim();
+                    if (cT2.length && currentItem.tahap2 === '') currentItem.tahap2 = cT2.join('').replace(/\./g, '').trim();
+                }
+            }
+            if (currentItem) rkasData.push(currentItem);
+
+            rkasData.forEach((item) => {
+                bersihkanItemRkas(item);
+                item.tahap1 = item.tahap1 !== '' ? parseInt(item.tahap1, 10) : 0;
+                item.tahap2 = item.tahap2 !== '' ? parseInt(item.tahap2, 10) : 0;
+            });
+
+            if (!rkasData.length) { alert('Tidak ada baris RKAS yang terbaca dari file PDF.'); return; }
+            tampilkanTabelRkas(rkasData);
+            tambahLog('SUKSES! Total ' + rkasData.length + ' baris RKAS berhasil dibaca.');
+        }
+
+        function parseRkasBulanRows(allRows) {
+            let rows = [];
+            let xNoMax = 55, xRekMax = 140, xProgMax = 210, xUraianMax = 530;
+            let xVolMax = 580, xSatMax = 640, xTarifMax = 720;
+
+            for (let i = 0; i < allRows.length; i++) {
+                const items = allRows[i].items;
+                if (items.find((it) => /^5\.\d\.\d{2}/.test(it.str.trim()))) {
+                    const sorted = items.slice().sort((a, b) => a.x - b.x);
+                    const n = sorted.length;
+                    if (n >= 7) {
+                        const [xNo, xRek, xProg, xUraian] = [sorted[0].x, sorted[1].x, sorted[2].x, sorted[3].x];
+                        const [xJml, xTrf, xSat, xVol] = [sorted[n - 1].x, sorted[n - 2].x, sorted[n - 3].x, sorted[n - 4].x];
+                        if (xNo < xRek && xRek < xProg && xProg < xUraian && xUraian < xVol && xVol < xSat && xSat < xTrf && xTrf < xJml) {
+                            xNoMax = (xNo + xRek) / 2; xRekMax = (xRek + xProg) / 2; xProgMax = (xProg + xUraian) / 2;
+                            xUraianMax = xVol - 15; xVolMax = (xVol + xSat) / 2; xSatMax = (xSat + xTrf) / 2;
+                            xTarifMax = (xTrf + xJml) / 2;
+                            break;
+                        }
+                    }
+                }
+            }
+
+            let inBelanjaSection = false;
+            let currentItem = null;
+
+            for (let i = 0; i < allRows.length; i++) {
+                const row = allRows[i];
+                const fullLineStr = row.items.map((it) => it.str).join(' ');
+                if (/B\.\s*BELANJA/i.test(fullLineStr)) { inBelanjaSection = true; continue; }
+
+                const cNo = [], cRek = [], cProg = [], cUraian = [], cVol = [], cSat = [], cTarif = [], cJumlah = [];
+                row.items.forEach((it) => {
+                    const x = it.x;
+                    if (x < xNoMax) cNo.push(it.str);
+                    else if (x < xRekMax) cRek.push(it.str);
+                    else if (x < xProgMax) cProg.push(it.str);
+                    else if (x < xUraianMax) cUraian.push(it.str);
+                    else if (x < xVolMax) cVol.push(it.str);
+                    else if (x < xSatMax) cSat.push(it.str);
+                    else if (x < xTarifMax) cTarif.push(it.str);
+                    else cJumlah.push(it.str);
+                });
+
+                const noStr = cNo.join('').replace(/\s+/g, '').trim();
+                const isNewRow = /^\d+\.$/.test(noStr);
+                if (!inBelanjaSection && noStr === '1.') inBelanjaSection = true;
+                if (!inBelanjaSection) continue;
+                if (/No\.?\s*Urut|Kode\s*Rekening|Kode\s*Program|Rincian\s*Perhitungan|Kertas\s*Kerja|Halaman\s+\d+\s+dari|Volume\s+Satuan|Tarif\s+Harga/i.test(fullLineStr)) continue;
+                if (!isNewRow && /^Jumlah\b/i.test(cUraian.join(' ').trim())) break;
+
+                if (isNewRow) {
+                    if (currentItem) rows.push(currentItem);
+                    currentItem = {
+                        noUrut: noStr,
+                        kodeRekening: cRek.join('').replace(/\s+/g, ''),
+                        kodeProgram: cProg.join(' ').trim(),
+                        uraian: cUraian.join(' ').trim(),
+                        volume: cVol.join('').trim(),
+                        satuan: cSat.join(' ').trim(),
+                        tarifHarga: cTarif.join('').replace(/\./g, '').trim(),
+                        jumlah: cJumlah.join('').replace(/\./g, '').trim()
+                    };
+                } else if (currentItem) {
+                    if (cRek.length) currentItem.kodeRekening += cRek.join('').replace(/\s+/g, '');
+                    if (cProg.length) currentItem.kodeProgram += ' ' + cProg.join(' ').trim();
+                    if (cUraian.length) currentItem.uraian += ' ' + cUraian.join(' ').trim();
+                    if (cVol.length && currentItem.volume === '') currentItem.volume = cVol.join('').trim();
+                    if (cSat.length) currentItem.satuan += ' ' + cSat.join(' ').trim();
+                    if (cTarif.length && currentItem.tarifHarga === '') currentItem.tarifHarga = cTarif.join('').replace(/\./g, '').trim();
+                    if (cJumlah.length && currentItem.jumlah === '') currentItem.jumlah = cJumlah.join('').replace(/\./g, '').trim();
+                }
+            }
+            if (currentItem) rows.push(currentItem);
+            rows.forEach((item) => bersihkanItemRkas(item));
+            return rows.filter((item) => item.kodeRekening && item.kodeRekening.trim() !== '');
+        }
+
+        function bersihkanItemRkas(item) {
+            item.kodeRekening = item.kodeRekening.replace(/Kode|Rekening|Program|Uraian/gi, '').trim();
+            item.kodeProgram = item.kodeProgram.replace(/Kode|Rekening|Program|Uraian/gi, '').trim();
+            item.uraian = item.uraian
+                .replace(/\bKode\s+Uraian\b/gi, '')
+                .replace(/\bKode\s+Program\b/gi, '')
+                .replace(/\bKode\s+Rekening\b/gi, '')
+                .replace(/\s+/g, ' ')
+                .trim();
+
+            const gabunganProgUraian = (item.kodeProgram + ' ' + item.uraian).replace(/\s+/g, ' ').trim();
+            const progMatch = gabunganProgUraian.match(/^((?:\d{2}\.\s*){1,3})(.*)$/);
+            if (progMatch) {
+                item.kodeProgram = progMatch[1].replace(/\s+/g, '');
+                item.uraian = progMatch[2].trim();
+            } else {
+                item.kodeProgram = item.kodeProgram.replace(/\s+/g, '');
+                item.uraian = item.uraian.replace(/\s+/g, ' ').trim();
+            }
+
+            const rekMatch = item.kodeRekening.match(/(5\.\d\.\d{2}\.\d{2}\.\d{2}\.\d{4})/);
+            item.kodeRekening = rekMatch ? rekMatch[1] : '';
+
+            if (item.kodeRekening !== '' && item.volume === '') {
+                const volEndMatch = item.uraian.match(/^(.*?)\s+(\d+(?:[.,]\d+)?)$/);
+                if (volEndMatch) {
+                    item.uraian = volEndMatch[1].trim();
+                    item.volume = volEndMatch[2].trim();
+                }
+            }
+
+            item.satuan = item.satuan.replace(/\s+/g, ' ').trim();
+            item.volume = item.volume !== '' ? parseFloat(String(item.volume).replace(',', '.')) : '';
+            item.tarifHarga = item.tarifHarga !== '' ? parseInt(item.tarifHarga, 10) : '';
+            item.jumlah = item.jumlah !== '' ? parseInt(item.jumlah, 10) : 0;
+
+            const hasRekening = Boolean(item.kodeRekening && item.kodeRekening.trim() !== '');
+            const digitCount = item.kodeProgram.replace(/\D/g, '').length;
+            if (hasRekening) item.colorType = 'white';
+            else if (digitCount === 2) item.colorType = 'pink';
+            else if (digitCount === 4) item.colorType = 'green';
+            else if (digitCount >= 6) item.colorType = 'orange';
+            else item.colorType = 'white';
+        }
+
+        function tampilkanTabelRkas(data) {
+            document.getElementById('empty-state').style.display = 'none';
+            document.getElementById('table-wrapper-rkas').style.display = 'block';
+            document.getElementById('btn-download-rkas').style.display = 'inline-flex';
+
+            const tbody = document.getElementById('table-body-rkas');
+            tbody.innerHTML = '';
+            const fmt = (val) => (val === '' || val === null || val === undefined || isNaN(val)) ? '' : Number(val).toLocaleString('id-ID');
+
+            data.forEach((row) => {
+                const tr = document.createElement('tr');
+                tr.className = row.colorType === 'pink' ? 'row-pink' : row.colorType === 'green' ? 'row-green' : row.colorType === 'orange' ? 'row-orange' : 'row-white';
+                tr.innerHTML =
+                    '<td style="text-align:center;">' + row.noUrut + '</td>' +
+                    '<td style="white-space:nowrap; font-size:11px;">' + row.kodeRekening + '</td>' +
+                    '<td style="white-space:nowrap; font-size:11px;">' + row.kodeProgram + '</td>' +
+                    '<td>' + row.uraian + '</td>' +
+                    '<td style="text-align:right;">' + row.volume + '</td>' +
+                    '<td>' + row.satuan + '</td>' +
+                    '<td style="text-align:right;">' + fmt(row.tarifHarga) + '</td>' +
+                    '<td style="text-align:right;">' + fmt(row.jumlah) + '</td>' +
+                    '<td style="text-align:right;">' + fmt(row.tahap1) + '</td>' +
+                    '<td style="text-align:right;">' + fmt(row.tahap2) + '</td>';
+                tbody.appendChild(tr);
+            });
+        }
+
+        function tampilkanTabelRkasBulan(data) {
+            document.getElementById('empty-state').style.display = 'none';
+            document.getElementById('table-wrapper-rkas-bulan').style.display = 'block';
+
+            const tbody = document.getElementById('table-body-rkas-bulan');
+            tbody.innerHTML = '';
+            const fmt = (val) => (val === '' || val === null || val === undefined || isNaN(val)) ? '' : Number(val).toLocaleString('id-ID');
+
+            data.forEach((row) => {
+                const tr = document.createElement('tr');
+                tr.className = 'row-white';
+                tr.innerHTML =
+                    '<td style="text-align:center;">' + row.noUrut + '</td>' +
+                    '<td style="text-align:center; white-space:nowrap;">' + (row.bulan || '-') + '</td>' +
+                    '<td style="white-space:nowrap; font-size:11px;">' + row.kodeRekening + '</td>' +
+                    '<td style="white-space:nowrap; font-size:11px;">' + row.kodeProgram + '</td>' +
+                    '<td>' + row.uraian + '</td>' +
+                    '<td style="text-align:right;">' + row.volume + '</td>' +
+                    '<td>' + row.satuan + '</td>' +
+                    '<td style="text-align:right;">' + fmt(row.tarifHarga) + '</td>' +
+                    '<td style="text-align:right;">' + fmt(row.jumlah) + '</td>';
+                tbody.appendChild(tr);
+            });
+        }
+
+        window.simpanTabelRkasBulanKeKoleksi = function () {
+            if (!Array.isArray(rkasBulanData) || !rkasBulanData.length) {
+                alert('Belum ada data RKAS Bulan untuk disimpan.');
+                return 0;
+            }
+            const grouped = {};
+            rkasBulanData.forEach((r) => {
+                const bln = r.bulan || window.rkasBulanAktif || 'Januari';
+                if (!grouped[bln]) grouped[bln] = [];
+                grouped[bln].push([r.noUrut, r.kodeRekening, r.kodeProgram, r.uraian, r.volume, r.satuan, r.tarifHarga, r.jumlah]);
+            });
+            Object.keys(grouped).forEach((bln) => {
+                window.rkasBulanKoleksi[bln] = {
+                    bulan: bln,
+                    tahun: window.tahunRkasBulanAktif || String(new Date().getFullYear()),
+                    rows: grouped[bln],
+                    updatedAt: Date.now()
+                };
+            });
+            window.renderStatusKoleksiRkas();
+            return rkasBulanData.length;
+        };
+
+        function exportRkasToExcel() {
+            if (!rkasData.length) return;
+            const npsn = document.getElementById('info-npsn').innerText.trim();
+            const namaSekolah = document.getElementById('info-sekolah').innerText.trim();
+            const borderAll = {
+                top: { style: 'thin', color: { rgb: '000000' } },
+                bottom: { style: 'thin', color: { rgb: '000000' } },
+                left: { style: 'thin', color: { rgb: '000000' } },
+                right: { style: 'thin', color: { rgb: '000000' } }
+            };
+            const regularFont = { name: 'Calibri', sz: 11, bold: false };
+            const boldFont = { name: 'Calibri', sz: 11, bold: true };
+            const headerStyle = { font: boldFont, alignment: { horizontal: 'center', vertical: 'center', wrapText: true }, border: borderAll, fill: { fgColor: { rgb: 'FFFFFF' } } };
+
+            const wsData = [
+                [{ v: 'NPSN', s: { font: boldFont } }, { v: npsn, s: { font: boldFont, alignment: { horizontal: 'left' } } }],
+                [{ v: 'B. BELANJA', s: { font: boldFont } }],
+                [
+                    { v: 'No. Urut', s: headerStyle }, { v: 'Kode Rekening', s: headerStyle }, { v: 'Kode Program', s: headerStyle },
+                    { v: 'Uraian', s: headerStyle }, { v: 'Rincian Perhitungan', s: headerStyle }, { v: '', s: headerStyle },
+                    { v: '', s: headerStyle }, { v: 'Jumlah', s: headerStyle }, { v: 'Tahap', s: headerStyle }, { v: '', s: headerStyle }
+                ],
+                [
+                    { v: '', s: headerStyle }, { v: '', s: headerStyle }, { v: '', s: headerStyle }, { v: '', s: headerStyle },
+                    { v: 'Volume', s: headerStyle }, { v: 'Satuan', s: headerStyle }, { v: 'Tarif Harga', s: headerStyle },
+                    { v: '', s: headerStyle }, { v: '1', s: headerStyle }, { v: '2', s: headerStyle }
+                ]
+            ];
+
+            rkasData.forEach((item) => {
+                let bgHex = 'FFFFFF', isBold = false;
+                if (item.colorType === 'pink') { bgHex = 'F8D7DA'; isBold = true; }
+                else if (item.colorType === 'green') { bgHex = 'D4EDDA'; isBold = true; }
+                else if (item.colorType === 'orange') { bgHex = 'FFECB3'; isBold = true; }
+                const rowFont = isBold ? boldFont : regularFont;
+                const cellLeft = { font: rowFont, border: borderAll, fill: { fgColor: { rgb: bgHex } }, alignment: { horizontal: 'left', vertical: 'top', wrapText: true } };
+                const cellRight = { font: rowFont, border: borderAll, fill: { fgColor: { rgb: bgHex } }, alignment: { horizontal: 'right', vertical: 'top' }, numFmt: '#,##0' };
+                wsData.push([
+                    { v: item.noUrut, s: cellLeft }, { v: item.kodeRekening || '', s: cellLeft }, { v: item.kodeProgram || '', s: cellLeft },
+                    { v: item.uraian, s: cellLeft }, { v: item.volume !== '' ? Number(item.volume) : '', s: cellRight }, { v: item.satuan || '', s: cellLeft },
+                    { v: item.tarifHarga !== '' ? Number(item.tarifHarga) : '', s: cellRight }, { v: Number(item.jumlah), s: cellRight },
+                    { v: Number(item.tahap1), s: cellRight }, { v: Number(item.tahap2), s: cellRight }
+                ]);
+            });
+
+            const ws = XLSX.utils.aoa_to_sheet(wsData);
+            ws['!merges'] = [
+                { s: { r: 2, c: 0 }, e: { r: 3, c: 0 } }, { s: { r: 2, c: 1 }, e: { r: 3, c: 1 } },
+                { s: { r: 2, c: 2 }, e: { r: 3, c: 2 } }, { s: { r: 2, c: 3 }, e: { r: 3, c: 3 } },
+                { s: { r: 2, c: 4 }, e: { r: 2, c: 6 } }, { s: { r: 2, c: 7 }, e: { r: 3, c: 7 } },
+                { s: { r: 2, c: 8 }, e: { r: 2, c: 9 } }
+            ];
+            ws['!cols'] = [{ wch: 9 }, { wch: 18 }, { wch: 13 }, { wch: 45 }, { wch: 10 }, { wch: 13 }, { wch: 13 }, { wch: 14 }, { wch: 14 }, { wch: 14 }];
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, 'Data Konversi');
+            XLSX.writeFile(wb, 'Import_Sipbos_RKAS_' + npsn + '_' + namaSekolah.replace(/[^a-zA-Z0-9\s]/g, '').trim() + '.xlsx');
+        }
+
+        window.exportRkasTahunanGabunganToExcel = function exportRkasTahunanGabunganToExcel() {
+            if (typeof XLSX === 'undefined') { alert('Library XLSX (SheetJS) belum termuat.'); return; }
+            const kolektor = window.rkasBulanKoleksi || {};
+            let bulanTersedia = DAFTAR_BULAN.filter((b) => Array.isArray(kolektor[b]?.rows) && kolektor[b].rows.length > 0);
+            if (!bulanTersedia.length && rkasBulanData.length > 0) {
+                window.simpanTabelRkasBulanKeKoleksi();
+                bulanTersedia = DAFTAR_BULAN.filter((b) => Array.isArray(kolektor[b]?.rows) && kolektor[b].rows.length > 0);
+            }
+            if (!bulanTersedia.length) { alert('Belum ada data RKAS bulanan untuk diekspor.'); return; }
+
+            const parseAngka = (val) => {
+                if (typeof val === 'number') return Number.isFinite(val) ? val : null;
+                const cleaned = String(val || '').replace(/rp/gi, '').replace(/\s+/g, '').replace(/\./g, '').replace(',', '.').replace(/[^0-9.-]/g, '');
+                const num = Number(cleaned);
+                return Number.isFinite(num) ? num : null;
+            };
+
+            const npsn = (document.getElementById('info-npsn')?.innerText || '').trim();
+            const namaSekolah = (document.getElementById('info-sekolah')?.innerText || 'Sekolah').trim();
+            const tahun = window.tahunRkasBulanAktif || String(new Date().getFullYear());
+
+            const wsData = [
+                ['NPSN', npsn],
+                ['B. BELANJA'],
+                ['No. Urut', 'Bulan', 'Kode Rekening', 'Kode Program', 'Uraian', 'Rincian Perhitungan', '', '', 'Jumlah'],
+                ['', '', '', '', '', 'Volume', 'Satuan', 'Tarif Harga', '']
+            ];
+
+            const dataStartRow = 4;
+            const rowHeights = [{ hpt: 21 }, { hpt: 22 }, { hpt: 22 }, { hpt: 21 }];
+            let nomorGlobal = 0;
+
+            bulanTersedia.forEach((bulan) => {
+                kolektor[bulan].rows.forEach((row) => {
+                    nomorGlobal += 1;
+                    const [noAsli, rek, prog, uraian, volRaw, sat, tarifRaw] = row;
+                    const vol = parseAngka(volRaw);
+                    const tarif = parseAngka(tarifRaw);
+                    wsData.push([
+                        noAsli || String(nomorGlobal), bulan, rek || '', prog || '', uraian || '',
+                        vol !== null ? vol : (volRaw || ''), sat || '', tarif !== null ? tarif : (tarifRaw || ''), ''
+                    ]);
+                    const lines = Math.max(1, Math.ceil(String(uraian || '').length / 52));
+                    rowHeights.push({ hpt: Math.max(24, lines * 15 + 8) });
+                });
+            });
+
+            const ws = XLSX.utils.aoa_to_sheet(wsData);
+            ws['!merges'] = [
+                { s: { r: 2, c: 0 }, e: { r: 3, c: 0 } }, { s: { r: 2, c: 1 }, e: { r: 3, c: 1 } },
+                { s: { r: 2, c: 2 }, e: { r: 3, c: 2 } }, { s: { r: 2, c: 3 }, e: { r: 3, c: 3 } },
+                { s: { r: 2, c: 4 }, e: { r: 3, c: 4 } }, { s: { r: 2, c: 5 }, e: { r: 2, c: 7 } },
+                { s: { r: 2, c: 8 }, e: { r: 3, c: 8 } }
+            ];
+            ws['!cols'] = [{ wch: 10 }, { wch: 13 }, { wch: 20 }, { wch: 14 }, { wch: 58 }, { wch: 13 }, { wch: 12 }, { wch: 16 }, { wch: 16 }];
+            ws['!rows'] = rowHeights;
+
+            const borderThin = {
+                top: { style: 'thin', color: { rgb: '808080' } },
+                bottom: { style: 'thin', color: { rgb: '808080' } },
+                left: { style: 'thin', color: { rgb: '808080' } },
+                right: { style: 'thin', color: { rgb: '808080' } }
+            };
+            const fmtNum = '#,##0';
+            const lastRowIdx = wsData.length - 1;
+
+            for (let r = 2; r <= lastRowIdx; r++) {
+                const isHeader = r === 2 || r === 3;
+                for (let c = 0; c < 9; c++) {
+                    const addr = XLSX.utils.encode_cell({ r, c });
+                    if (!ws[addr]) ws[addr] = { t: 's', v: '' };
+                    const isNumericCol = r >= dataStartRow && (c === 5 || c === 7 || c === 8);
+                    const isCenterCol = c === 0 || c === 1 || c === 2 || c === 3 || c === 6;
+                    if (isNumericCol) {
+                        const angka = parseAngka(ws[addr].v);
+                        if (angka !== null) { ws[addr].t = 'n'; ws[addr].v = angka; ws[addr].z = fmtNum; }
+                    }
+                    ws[addr].s = {
+                        font: { name: 'Calibri', sz: 11, bold: isHeader, color: { rgb: '000000' } },
+                        fill: isHeader ? { patternType: 'solid', fgColor: { rgb: 'F2F2F2' } } : undefined,
+                        alignment: {
+                            vertical: isHeader ? 'center' : (c === 4 ? 'top' : 'center'),
+                            horizontal: isHeader ? 'center' : (isNumericCol ? 'right' : (isCenterCol ? 'center' : 'left')),
+                            wrapText: true
+                        },
+                        border: borderThin,
+                        ...(isNumericCol ? { numFmt: fmtNum } : {})
+                    };
+                }
+            }
+
+            for (let r = dataStartRow; r <= lastRowIdx; r++) {
+                const cVol = XLSX.utils.encode_cell({ r, c: 5 });
+                const cTarif = XLSX.utils.encode_cell({ r, c: 7 });
+                const cJml = XLSX.utils.encode_cell({ r, c: 8 });
+                if (ws[cVol]?.t === 'n' && ws[cTarif]?.t === 'n') {
+                    ws[cJml] = { t: 'n', v: Number(ws[cVol].v) * Number(ws[cTarif].v), f: `${cVol}*${cTarif}`, z: fmtNum, s: ws[cJml]?.s };
+                }
+            }
+
+            ['A1', 'B1', 'A2'].forEach((ref) => {
+                if (ws[ref]) ws[ref].s = { font: { name: 'Calibri', sz: 11, bold: true }, alignment: { vertical: 'center', horizontal: 'left' } };
+            });
+
+            ws['!freeze'] = { xSplit: 0, ySplit: dataStartRow, topLeftCell: 'A5', activePane: 'bottomLeft', state: 'frozen' };
+            if (lastRowIdx >= dataStartRow) ws['!autofilter'] = { ref: `A4:I${lastRowIdx + 1}` };
+            ws['!pageSetup'] = { orientation: 'landscape', fitToWidth: 1, fitToHeight: 0 };
+
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, 'RKAS Tahunan');
+
+            const sekolahBersih = namaSekolah.replace(/[^a-zA-Z0-9]+/g, '_').replace(/^_+|_+$/g, '') || 'Sekolah';
+            const rentang = bulanTersedia.length === 12 ? 'Januari_Desember' : `${bulanTersedia[0]}_${bulanTersedia[bulanTersedia.length - 1]}`;
+            XLSX.writeFile(wb, `Kwitansi_RKAS_Gabungan_${rentang}_${tahun}_${npsn}_${sekolahBersih}.xlsx`, { cellStyles: true });
+        };
+
+        // ==========================================
+        // BAGIAN 2: LOGIKA BKU (BUKU KAS UMUM)
+        // [DIKEMBALIKAN KE KODE LAMA ANDA TANPA REVISI]
+        // ==========================================
+        function ekstrakIdentitasBku(text) {
+            const npsnMatch = text.match(/NPSN\s*:\s*(\d{8})/i);
+            const sekolahMatch = text.match(/Nama Sekolah\s*:\s*([A-Z0-9\s\.\-]+?)(?=\s+Desa|\s+Dusun|\s+Alamat|\s+Kec\.|\s+NPSN|\s+Kabupaten|$)/i);
+
+            let bulan = "-";
+            const bulanMatch = text.match(/(?:Bulan|Periode)\s*:\s*([A-Za-z]+\s+\d{4})/i);
+            if (bulanMatch) {
+                bulan = bulanMatch[1].trim();
+            } else {
+                const subMatch = text.match(/BULAN\s*:\s*([A-Za-z]+)\s+TAHUN\s*:\s*(\d{4})/i);
+                if (subMatch) bulan = subMatch[1].trim() + " " + subMatch[2].trim();
+                else {
+                    const m2 = text.match(/(Januari|Februari|Maret|April|Mei|Juni|Juli|Agustus|September|Oktober|November|Desember)\s+20\d{2}/i);
+                    if (m2) bulan = m2[0];
+                }
+            }
+
+            let wilayah = "-";
+            const wilayahMatch = text.match(/Desa\/Kecamatan\s*:\s*([A-Za-z0-9\s,\.\-\/]+?)(?=\s+Kabupaten\s*\/?\s*Kota|\s+Provinsi|\s+Sumber\s+Dana|\s+NPSN|\s+Bulan|$)/i);
+            if (wilayahMatch) wilayah = wilayahMatch[1].replace(/\s+/g, ' ').trim();
+
+            let sumber = "BOSP Reguler";
+            const sumberMatch = text.match(/Sumber Dana\s*:\s*([A-Za-z0-9\s\-]+?)(?=\s+Tanggal|\s+BKU|\s+1\s+2\s+3|$)/i);
+            if (sumberMatch) sumber = sumberMatch[1].trim();
+
+            let pdfTerimaTotal = 0;
+            const jmlMatch = text.match(/Jumlah\s+(\d{1,3}(?:\.\d{3})*)\s+(\d{1,3}(?:\.\d{3})*)\s+(\d{1,3}(?:\.\d{3})*)/i);
+            if (jmlMatch) {
+                pdfTerimaTotal = parseInt(jmlMatch[1].replace(/\./g, ''), 10) || 0;
+            }
+
+            document.getElementById('bku-npsn').innerText = npsnMatch ? npsnMatch[1] : '-';
+            document.getElementById('bku-sekolah').innerText = sekolahMatch ? sekolahMatch[1].trim() : '-';
+            document.getElementById('bku-bulan').innerText = bulan;
+            document.getElementById('bku-wilayah').innerText = wilayah;
+            document.getElementById('bku-sumber').innerText = sumber;
+            document.getElementById('val-penerimaan-pdf').innerText = pdfTerimaTotal.toLocaleString('id-ID');
+        }
+
+        function parsingBkuKoordinat(allRows) {
+            bkuData = [];
+            let x1 = 55, x6 = 590, x7 = 675, x8 = 755;
+            for (let i = 0; i < allRows.length; i++) {
+                const nums = allRows[i].items.filter(it => /^[1-8]$/.test(it.str.trim()));
+                if (nums.length === 8) {
+                    nums.sort((a, b) => a.x - b.x);
+                    x1 = nums[0].x;
+                    x6 = nums[5].x; x7 = nums[6].x; x8 = nums[7].x;
+                    tambahLog('Batas nominal BKU terkunci: 6(' + Math.round(x6) + ') 7(' + Math.round(x7) + ') 8(' + Math.round(x8) + ')');
+                    break;
+                }
+            }
+
+            const bNominalStart = x6 - 30;
+            const b67 = (x6 + x7) / 2;
+            const b78 = (x7 + x8) / 2;
+
+            function rapikanTeksSpasi(str) {
+                if (!str) return "";
+                return str
+                    .replace(/([a-z])([A-Z])/g, '$1 $2')
+                    .replace(/([a-zA-Z])(\d{4})/g, '$1 $2')
+                    .replace(/\s+/g, ' ')
+                    .trim();
+            }
+
+            function normalisasiRekening(teks) {
+                const compact = String(teks || '').replace(/\s+/g, '');
+                const m = compact.match(/(5\.\d\.\d{2}\.\d{2}\.\d{2}\.\d{2,4})/);
+                return m ? m[1] : '';
+            }
+
+            let dataRows = [];
+            let lastAnchor = null;
+            let currentPage = -1;
+            let pendingTopItems = [];
+
+            for (let i = 0; i < allRows.length; i++) {
+                const row = allRows[i];
+                const fullLineStr = row.items.map(it => it.str).join(' ');
+
+                if (/B\s*U\s*K\s*U\s+K\s*A\s*S|Buku\s+Kas\s+Umum|BULAN\s*:|TAHUN\s*:|NPSN\s*:|Nama\s+Sekolah\s*:|Desa\/|Kelurahan|Kecamatan|Kabupaten|Provinsi|Sumber\s+Dana|Halaman\s+\d+\s+dari|Mengetahui|Kepala\s+Sekolah|Bendahara|NIP\.|Komite|BKU\s+Bulan|Tanggal\s+Kode/i.test(fullLineStr)) {
+                    continue;
+                }
+                const headerNums = row.items.filter(it => /^[1-8]$/.test(it.str.trim()));
+                if (headerNums.length >= 6) continue;
+                if (/^(?:Jumlah|Total)\b/i.test(fullLineStr.trim())) break;
+
+                if (row.page !== currentPage) {
+                    currentPage = row.page;
+                    pendingTopItems = [];
+                }
+
+                const leftItems = row.items.filter(it => it.x < 95).sort((a, b) => a.x - b.x);
+                const leftStr = leftItems.map(it => it.str.trim()).join(' ').trim();
+                const tglMatch = leftStr.match(/^(\d{2})[\s\-\.\/](\d{2})[\s\-\.\/](\d{4})\b/);
+
+                if (tglMatch) {
+                    const tglStr = tglMatch[1] + '-' + tglMatch[2] + '-' + tglMatch[3];
+                    const tglEndX = leftItems[0].x;
+                    const midItems = row.items.filter(it => it.x > tglEndX + 2 && it.x < bNominalStart).sort((a, b) => a.x - b.x);
+                    const midText = midItems.map(it => it.str.trim()).join(' ').replace(/\s+/g, ' ').trim();
+
+                    const cTerima = [], cKeluar = [], cSaldo = [];
+                    row.items.forEach(it => {
+                        const s = it.str.trim();
+                        if (it.x >= b78) cSaldo.push(s);
+                        else if (it.x >= b67) cKeluar.push(s);
+                        else if (it.x >= bNominalStart) cTerima.push(s);
+                    });
+
+                    const anchor = {
+                        isAnchor: true,
+                        page: row.page,
+                        y: row.y,
+                        tanggal: tglStr,
+                        prefixLines: [],
+                        midText: midText,
+                        suffixLines: [],
+                        penerimaan: cTerima.length > 0 ? cTerima[cTerima.length - 1].replace(/[^\d]/g, '') : '',
+                        pengeluaran: cKeluar.length > 0 ? cKeluar[cKeluar.length - 1].replace(/[^\d]/g, '') : '',
+                        saldo: cSaldo.length > 0 ? cSaldo[cSaldo.length - 1].replace(/[^\d]/g, '') : ''
+                    };
+
+                    dataRows.push(anchor);
+                    lastAnchor = anchor;
+                } else {
+                    const txtItems = row.items.filter(it => it.x < bNominalStart).sort((a, b) => a.x - b.x);
+                    const lineText = txtItems.map(it => it.str.trim()).join(' ').replace(/\s+/g, ' ').trim();
+
+                    if (lineText) {
+                        const itemObj = { page: row.page, y: row.y, text: lineText };
+                        if (!lastAnchor) {
+                            pendingTopItems.push(itemObj);
+                        } else {
+                            dataRows.push({ isAnchor: false, page: row.page, y: row.y, text: lineText });
+                        }
+                    }
+                }
+            }
+
+            if (pendingTopItems.length > 0) {
+                const firstAnchor = dataRows.find(d => d.isAnchor);
+                if (firstAnchor) {
+                    firstAnchor.prefixLines = pendingTopItems.map(p => p.text);
+                }
+            }
+
+            let anchors = dataRows.filter(d => d.isAnchor);
+            for (let i = 0; i < dataRows.length; i++) {
+                if (dataRows[i].isAnchor) continue;
+                const orphan = dataRows[i];
+
+                let prevAnchor = null;
+                let nextAnchor = null;
+                for (let j = i - 1; j >= 0; j--) { if (dataRows[j].isAnchor) { prevAnchor = dataRows[j]; break; } }
+                for (let j = i + 1; j < dataRows.length; j++) { if (dataRows[j].isAnchor) { nextAnchor = dataRows[j]; break; } }
+
+                if (prevAnchor && !nextAnchor) {
+                    prevAnchor.suffixLines.push(orphan.text);
+                } else if (!prevAnchor && nextAnchor) {
+                    nextAnchor.prefixLines.push(orphan.text);
+                } else if (prevAnchor && nextAnchor) {
+                    if (orphan.page === prevAnchor.page && orphan.page === nextAnchor.page) {
+                        const distToPrev = Math.abs(prevAnchor.y - orphan.y);
+                        const distToNext = Math.abs(orphan.y - nextAnchor.y);
+                        if (distToNext <= distToPrev + 1.5) {
+                            nextAnchor.prefixLines.push(orphan.text);
+                        } else {
+                            prevAnchor.suffixLines.push(orphan.text);
+                        }
+                    } else if (orphan.page === nextAnchor.page) {
+                        nextAnchor.prefixLines.push(orphan.text);
+                    } else {
+                        prevAnchor.suffixLines.push(orphan.text);
+                    }
+                }
+            }
+function cariEkorRekeningDiHalaman(anchor, rekAwal) {
+                if (!rekAwal) return '';
+                const rekItem = allRows.find(r =>
+                    r.page === anchor.page &&
+                    Math.abs(r.y - anchor.y) <= 3.5 &&
+                    r.items.some(it => it.str.replace(/\s+/g, '').includes(rekAwal.slice(0, 14)))
+                );
+                const refItem = rekItem
+                    ? rekItem.items.find(it => it.str.replace(/\s+/g, '').includes(rekAwal.slice(0, 14)))
+                    : null;
+                const xRek = refItem ? refItem.x : null;
+
+                const kandidat = allRows
+                    .filter(r => {
+                        const dy = anchor.y - r.y; // baris di bawah anchor
+                        if (r.page !== anchor.page || dy <= 2 || dy > 22) return false;
+                        return r.items.some(it => {
+                            const t = it.str.trim();
+                            if (!/^\d{2}$/.test(t)) return false;
+                            if (xRek === null) return true;
+                            return Math.abs(it.x - xRek) <= 45;
+                        });
+                    })
+                    .sort((a, b) => (anchor.y - a.y) - (anchor.y - b.y));
+
+                if (!kandidat.length) return '';
+                const hit = kandidat[0].items.find(it => /^\d{2}$/.test(it.str.trim()));
+                return hit ? hit.str.trim() : '';
+            }
+            anchors.forEach(item => {
+                // 1. Kode Kegiatan
+                let kodeKegiatan = "";
+                const kegMatch = item.midText.match(/(?:^|\s)(\d{2}\.\d{2}\.\d{2}\.?)(?=\s|$)/);
+                if (kegMatch) {
+                    kodeKegiatan = kegMatch[1];
+                }
+
+                // 2. No. Bukti
+                let noBukti = "";
+                const buktiMatch = item.midText.match(/\b((?:BPU|BNU|BKU|STS|SP2D|SPP|SPM)[A-Z0-9\-\/\.]*)\b/i);
+                if (buktiMatch) {
+                    noBukti = buktiMatch[1].toUpperCase();
+                }
+
+                // 3. Kode Rekening (perbaikan: gabungkan token prefix/mid/suffix dengan aman)
+                let kodeRekening = "";
+                let ekorRekening = "";
+                const kandidatBaris = [item.midText, ...item.suffixLines, ...item.prefixLines];
+
+                for (let idx = 0; idx < kandidatBaris.length; idx++) {
+                    const baris = String(kandidatBaris[idx] || '').trim();
+                    const barisCompact = baris.replace(/\s+/g, '');
+
+                    // Sudah utuh 4 digit di akhir (5.1.02.01.01.0024)
+                    const mPenuh = barisCompact.match(/(5\.\d\.\d{2}\.\d{2}\.\d{2}\.\d{4})/);
+                    if (mPenuh) {
+                        kodeRekening = mPenuh[1];
+                        break;
+                    }
+
+                    // Terpotong di 2 digit terakhir (5.1.02.01.01.00)
+                    const mAwal = barisCompact.match(/(5\.\d\.\d{2}\.\d{2}\.\d{2}\.\d{2})(?!\d)/);
+                    if (mAwal) {
+                        // Cek apakah 2 digit ekor ada di sisa baris yang sama (setelah titik/spasi)
+                        const sisaBaris = barisCompact.slice(mAwal.index + mAwal[1].length);
+                        const mEkorSama = sisaBaris.match(/^\.?(\d{2})(?!\d)/);
+                        if (mEkorSama) {
+                            ekorRekening = mEkorSama[1];
+                            kodeRekening = mAwal[1] + ekorRekening;
+                            break;
+                        }
+
+                        // Cek baris-baris berikutnya untuk ekor 2 digit (mis. "24", "29", "61")
+                        for (let j = idx + 1; j < kandidatBaris.length; j++) {
+                            const nextCompact = String(kandidatBaris[j] || '').replace(/\s+/g, '').trim();
+                            const mEkor = nextCompact.match(/^(\d{2})(?!\d)/);
+                            if (mEkor) {
+                                ekorRekening = mEkor[1];
+                                kodeRekening = mAwal[1] + ekorRekening;
+                                break;
+                            }
+                        }
+
+                        if (!kodeRekening) kodeRekening = mAwal[1];
+                        break;
+                    }
+                }
+if (/^5\.\d(?:\.\d{2}){4}$/.test(kodeRekening)) {
+                    const ekor = cariEkorRekeningDiHalaman(item, kodeRekening);
+                    if (ekor) {
+                        kodeRekening = kodeRekening + ekor; // atau `${kodeRekening}.${ekor}` jika ingin bertitik
+                        item.suffixLines = item.suffixLines.filter(s => s.trim() !== ekor);
+                    }
+                }
+                // 4. Uraian (pastikan kode kegiatan, no bukti, kode rekening, dan ekor 2 digit tidak bocor)
+                let uraian = item.midText;
+                if (kodeKegiatan) uraian = uraian.replace(kodeKegiatan, ' ');
+                if (noBukti) {
+                    const idxBukti = uraian.toUpperCase().indexOf(noBukti);
+                    if (idxBukti !== -1) uraian = uraian.slice(idxBukti + noBukti.length);
+                }
+                if (kodeRekening) {
+                    const polaRek = kodeRekening.split('').join('\\s*\\.?\\s*');
+                    uraian = uraian.replace(new RegExp(polaRek, 'g'), ' ');
+                }
+
+                const suffixBersih = item.suffixLines.filter((s) => {
+                    const t = String(s || '').trim();
+                    if (!t) return false;
+                    if (ekorRekening && new RegExp(`^${ekorRekening}$`).test(t)) return false;
+                    if (/^5\.\d(?:\.\d{2}){3,4}\s*\d{0,2}$/.test(t.replace(/\s+/g, ''))) return false;
+                    return true;
+                });
+
+                const prefixBersih = item.prefixLines.filter((p) => {
+                    const t = String(p || '').replace(/\s+/g, '').trim();
+                    return !/^5\.\d(?:\.\d{2}){3,4}/.test(t);
+                });
+
+                uraian = rapikanTeksSpasi([uraian, ...suffixBersih].join(' '));
+                if (!uraian && prefixBersih.length) {
+                    uraian = rapikanTeksSpasi(prefixBersih.join(' '));
+                }
+
+                bkuData.push({
+                    tanggal: item.tanggal,
+                    kodeKegiatan,
+                    kodeRekening,
+                    noBukti,
+                    uraian,
+                    penerimaan: parseInt(item.penerimaan, 10) || 0,
+                    pengeluaran: parseInt(item.pengeluaran, 10) || 0,
+                    saldo: parseInt(item.saldo, 10) || 0
+                });
+            });
+
+            if (bkuData.length === 0) {
+                alert('Tidak ada baris transaksi BKU yang terbaca dari file PDF.');
+                return;
+            }
+
+            tampilkanTabelBku();
+            tambahLog('SUKSES! Total ' + bkuData.length + ' transaksi BKU berhasil dipetakan dengan batas baris akurat.');
+        }
+
+        function tampilkanTabelBku() {
+            document.getElementById('empty-state').style.display = 'none';
+            document.getElementById('table-wrapper-bku').style.display = 'block';
+
+            const tbody = document.getElementById('table-body-bku');
+            tbody.innerHTML = '';
+
+            const fmtAcc = (val) => {
+                const n = Number(val) || 0;
+                return n.toLocaleString('id-ID');
+            };
+
+            bkuData.forEach((row, idx) => {
+                const tr = document.createElement('tr');
+                tr.className = 'row-white';
+
+                tr.innerHTML =
+                    '<td contenteditable="true" class="editable-cell" onblur="updateCellBku(' + idx + ', \'tanggal\', this.innerText)" style="text-align:center; white-space:nowrap;">' + row.tanggal + '</td>' +
+                    '<td contenteditable="true" class="editable-cell" onblur="updateCellBku(' + idx + ', \'kodeKegiatan\', this.innerText)" style="white-space:nowrap; font-size:11px;">' + row.kodeKegiatan + '</td>' +
+                    '<td contenteditable="true" class="editable-cell" onblur="updateCellBku(' + idx + ', \'kodeRekening\', this.innerText)" style="white-space:nowrap; font-size:11px;">' + row.kodeRekening + '</td>' +
+                    '<td contenteditable="true" class="editable-cell" onblur="updateCellBku(' + idx + ', \'noBukti\', this.innerText)" style="text-align:center; white-space:nowrap; font-size:11px;">' + row.noBukti + '</td>' +
+                    '<td contenteditable="true" class="editable-cell" onblur="updateCellBku(' + idx + ', \'uraian\', this.innerText)">' + row.uraian + '</td>' +
+                    '<td contenteditable="true" class="editable-cell" onblur="updateNominalBku(' + idx + ', \'penerimaan\', this.innerText)" style="text-align:right;">' + fmtAcc(row.penerimaan) + '</td>' +
+                    '<td contenteditable="true" class="editable-cell" onblur="updateNominalBku(' + idx + ', \'pengeluaran\', this.innerText)" style="text-align:right;">' + fmtAcc(row.pengeluaran) + '</td>' +
+                    '<td style="text-align:right; font-weight:600; color:#0f172a;">' + fmtAcc(row.saldo) + '</td>' +
+                    '<td style="text-align:center; white-space:nowrap;">' +
+                        '<button type="button" onclick="gabungAtasBku(' + idx + ')" title="Gabung Uraian ke Baris Atas" class="action-btn"><i class="fa-solid fa-arrow-up" style="color:#2563eb;"></i></button>' +
+                        '<button type="button" onclick="gabungBawahBku(' + idx + ')" title="Gabung Uraian ke Baris Bawah" class="action-btn"><i class="fa-solid fa-arrow-down" style="color:#16a34a;"></i></button>' +
+                        '<button type="button" onclick="hapusBarisBku(' + idx + ')" title="Hapus Baris" class="action-btn"><i class="fa-solid fa-trash" style="color:#dc2626;"></i></button>' +
+                    '</td>';
+                tbody.appendChild(tr);
+            });
+
+            hitungValidasiBku();
+        }
+
+        function updateCellBku(idx, field, val) {
+            bkuData[idx][field] = val.trim();
+        }
+
+        function updateNominalBku(idx, field, val) {
+            const angka = parseInt(val.replace(/[^\d]/g, ''), 10) || 0;
+            bkuData[idx][field] = angka;
+            rapikanBku();
+        }
+
+        function tambahBarisBku() {
+            const lastTgl = bkuData.length > 0 ? bkuData[bkuData.length - 1].tanggal : '01-01-2026';
+            bkuData.push({
+                tanggal: lastTgl,
+                kodeKegiatan: '',
+                kodeRekening: '',
+                noBukti: '',
+                uraian: 'Transaksi baru',
+                penerimaan: 0,
+                pengeluaran: 0,
+                saldo: 0
+            });
+            rapikanBku();
+        }
+
+        function gabungAtasBku(idx) {
+            if (idx === 0) return;
+            const src = bkuData[idx];
+            const dst = bkuData[idx - 1];
+            if (src.uraian) dst.uraian = (dst.uraian + ' ' + src.uraian).trim();
+            if (!dst.kodeKegiatan && src.kodeKegiatan) dst.kodeKegiatan = src.kodeKegiatan;
+            if (!dst.kodeRekening && src.kodeRekening) dst.kodeRekening = src.kodeRekening;
+            if (!dst.noBukti && src.noBukti) dst.noBukti = src.noBukti;
+            dst.penerimaan += src.penerimaan;
+            dst.pengeluaran += src.pengeluaran;
+            bkuData.splice(idx, 1);
+            rapikanBku();
+        }
+
+        function gabungBawahBku(idx) {
+            if (idx >= bkuData.length - 1) return;
+            const src = bkuData[idx];
+            const dst = bkuData[idx + 1];
+            if (src.uraian) dst.uraian = (src.uraian + ' ' + dst.uraian).trim();
+            if (!dst.kodeKegiatan && src.kodeKegiatan) dst.kodeKegiatan = src.kodeKegiatan;
+            if (!dst.kodeRekening && src.kodeRekening) dst.kodeRekening = src.kodeRekening;
+            if (!dst.noBukti && src.noBukti) dst.noBukti = src.noBukti;
+            dst.penerimaan += src.penerimaan;
+            dst.pengeluaran += src.pengeluaran;
+            bkuData.splice(idx, 1);
+            rapikanBku();
+        }
+
+        function hapusBarisBku(idx) {
+            bkuData.splice(idx, 1);
+            if (bkuData.length === 0) resetTampilan();
+            else rapikanBku();
+        }
+
+        function rapikanBku() {
+    const normalKey = (b) => String(b || '').replace(/\s+/g, '').trim().toUpperCase();
+    const tokenize = (s) => String(s || '')
+        .replace(/\s+/g, ' ')
+        .trim()
+        .split(/\s+/)
+        .filter(Boolean);
+
+    // Helper: gabungkan uraian dalam No. Bukti yang sama tanpa mengulang kata/frasa yang sama
+    function gabungkanUraianTanpaUlang(listUraian) {
+        const bersih = listUraian
+            .map(u => String(u || '').replace(/\s+/g, ' ').trim())
+            .filter(Boolean);
+
+        if (bersih.length <= 1) return bersih[0] || '';
+
+        // 1. Cek apakah semua uraian punya awalan kata (prefix) yang sama minimal 2 kata
+        const tokenLists = bersih.map(tokenize);
+        let prefixLen = 0;
+        const minLen = Math.min(...tokenLists.map(t => t.length));
+
+        while (prefixLen < minLen) {
+            const candidate = tokenLists[0][prefixLen].toLowerCase();
+            if (tokenLists.every(t => t[prefixLen].toLowerCase() === candidate)) {
+                prefixLen++;
+            } else {
+                break;
+            }
+        }
+
+        if (prefixLen >= 2) {
+            const prefix = tokenLists[0].slice(0, prefixLen).join(' ');
+            const suffixParts = [];
+            const seenSuffix = new Set();
+
+            tokenLists.forEach(tokens => {
+                const rest = tokens.slice(prefixLen).join(' ').trim();
+                if (!rest) return;
+                const key = rest.toLowerCase();
+                if (!seenSuffix.has(key)) {
+                    seenSuffix.add(key);
+                    suffixParts.push(rest);
+                }
+            });
+
+            return suffixParts.length ? `${prefix} (${suffixParts.join(', ')})` : prefix;
+        }
+
+        // 2. Fallback: gabungkan frasa unik tanpa mengulang kata/uraian yang persis sama
+        const seenPhrases = new Set();
+        const hasil = [];
+        bersih.forEach(u => {
+            const key = u.toLowerCase();
+            if (!seenPhrases.has(key)) {
+                seenPhrases.add(key);
+                hasil.push(u);
+            }
+        });
+        return hasil.join(', ');
+    }
+
+    // 1. Gabungkan baris dengan No. Bukti yang sama (urutan tetap sesuai file PDF BKU)
+    let hasilGabung = [];
+    let mapBukti = {};
+
+    bkuData.forEach(function (item) {
+        let tgl = (item.tanggal || '').trim();
+        let keg = (item.kodeKegiatan || '').replace(/\s+/g, '').trim();
+        let rek = (item.kodeRekening || '').replace(/\s+/g, '').trim();
+        let bukti = normalKey(item.noBukti);
+        let uraian = (item.uraian || '').replace(/\s+/g, ' ').trim();
+        let terima = Number(item.penerimaan) || 0;
+        let keluar = Number(item.pengeluaran) || 0;
+        let saldoAwal = Number(item.saldo) || 0;
+
+        if (bukti !== '' && mapBukti[bukti] !== undefined) {
+            let existing = hasilGabung[mapBukti[bukti]];
+            existing.penerimaan += terima;
+            existing.pengeluaran += keluar;
+            existing._uraianList.push(uraian);
+
+            if (!existing.kodeKegiatan && keg) existing.kodeKegiatan = keg;
+            if (!existing.kodeRekening && rek) existing.kodeRekening = rek;
+        } else {
+            if (bukti !== '') {
+                mapBukti[bukti] = hasilGabung.length;
+            }
+            hasilGabung.push({
+                tanggal: tgl,
+                kodeKegiatan: keg,
+                kodeRekening: rek,
+                noBukti: bukti,
+                _uraianList: [uraian],
+                uraian: uraian,
+                penerimaan: terima,
+                pengeluaran: keluar,
+                saldo: saldoAwal
+            });
+        }
+    });
+
+    // 2. Finalisasi uraian & hitung ulang saldo berjalan (sesuai urutan PDF BKU)
+    let runningSaldo = 0;
+    bkuData = hasilGabung.map(function (row) {
+        const uraianFinal = gabungkanUraianTanpaUlang(row._uraianList);
+        const terima = Number(row.penerimaan) || 0;
+        const keluar = Number(row.pengeluaran) || 0;
+
+        if (terima === 0 && keluar === 0 && row.saldo && runningSaldo === 0) {
+            runningSaldo = Number(row.saldo) || 0;
+        } else {
+            runningSaldo = runningSaldo + terima - keluar;
+        }
+
+        const { _uraianList, ...cleanRow } = row;
+        return {
+            ...cleanRow,
+            uraian: uraianFinal,
+            penerimaan: terima,
+            pengeluaran: keluar,
+            saldo: runningSaldo
+        };
+    });
+
+    tampilkanTabelBku();
+    tambahLog('SUKSES! Nomor bukti digabung tanpa kata berulang, urutan sesuai PDF BKU & saldo dihitung ulang.');
+}
+
+        function hitungValidasiBku() {
+            const totalTerima = bkuData.reduce((acc, r) => acc + (Number(r.penerimaan) || 0), 0);
+            const totalKeluar = bkuData.reduce((acc, r) => acc + (Number(r.pengeluaran) || 0), 0);
+            const saldoAkhir = bkuData.length > 0 ? Number(bkuData[bkuData.length - 1].saldo) || 0 : 0;
+
+            document.getElementById('val-penerimaan').innerText = totalTerima.toLocaleString('id-ID');
+            document.getElementById('val-pengeluaran').innerText = totalKeluar.toLocaleString('id-ID');
+            document.getElementById('val-saldo').innerText = saldoAkhir.toLocaleString('id-ID');
+        }
+
+        function exportBkuToExcel() {
+            if (bkuData.length === 0) return;
+
+            const npsn = document.getElementById('bku-npsn').innerText.trim();
+            const sekolah = document.getElementById('bku-sekolah').innerText.trim();
+            const bulan = document.getElementById('bku-bulan').innerText.trim();
+
+            const borderAll = {
+                top: { style: "thin", color: { rgb: "000000" } },
+                bottom: { style: "thin", color: { rgb: "000000" } },
+                left: { style: "thin", color: { rgb: "000000" } },
+                right: { style: "thin", color: { rgb: "000000" } }
+            };
+            const boldFont = { name: "Calibri", sz: 11, bold: true };
+            const regularFont = { name: "Calibri", sz: 11, bold: false };
+            const headerStyle = {
+                font: boldFont,
+                alignment: { horizontal: "center", vertical: "center", wrapText: true },
+                border: borderAll,
+                fill: { fgColor: { rgb: "F2F2F2" } }
+            };
+
+            const wsData = [
+                [{ v: "BUKU KAS UMUM", s: { font: { name: "Calibri", sz: 13, bold: true }, alignment: { horizontal: "center" } } }],
+                [{ v: "BULAN " + bulan.toUpperCase(), s: { font: boldFont, alignment: { horizontal: "center" } } }],
+                [{ v: "NPSN", s: { font: boldFont } }, { v: npsn, s: { font: boldFont } }],
+                [{ v: "Nama Sekolah", s: { font: boldFont } }, { v: sekolah, s: { font: boldFont } }],
+                [],
+                [
+                    { v: "Tanggal", s: headerStyle },
+                    { v: "Kode Kegiatan", s: headerStyle },
+                    { v: "Kode Rekening", s: headerStyle },
+                    { v: "No. Bukti", s: headerStyle },
+                    { v: "Uraian", s: headerStyle },
+                    { v: "Penerimaan", s: headerStyle },
+                    { v: "Pengeluaran", s: headerStyle },
+                    { v: "Saldo", s: headerStyle }
+                ],
+                [
+                    { v: "1", s: headerStyle },
+                    { v: "2", s: headerStyle },
+                    { v: "3", s: headerStyle },
+                    { v: "4", s: headerStyle },
+                    { v: "5", s: headerStyle },
+                    { v: "6", s: headerStyle },
+                    { v: "7", s: headerStyle },
+                    { v: "8", s: headerStyle }
+                ]
+            ];
+
+            let totalTerima = 0, totalKeluar = 0;
+
+            bkuData.forEach(item => {
+                totalTerima += Number(item.penerimaan) || 0;
+                totalKeluar += Number(item.pengeluaran) || 0;
+
+                const cellCenter = { font: regularFont, border: borderAll, alignment: { horizontal: "center", vertical: "top" } };
+                const cellLeft = { font: regularFont, border: borderAll, alignment: { horizontal: "left", vertical: "top", wrapText: true } };
+                const cellRight = { font: regularFont, border: borderAll, alignment: { horizontal: "right", vertical: "top" }, numFmt: "#,##0" };
+
+                wsData.push([
+                    { v: item.tanggal, s: cellCenter },
+                    { v: item.kodeKegiatan, s: cellLeft },
+                    { v: item.kodeRekening, s: cellLeft },
+                    { v: item.noBukti, s: cellCenter },
+                    { v: item.uraian, s: cellLeft },
+                    { v: Number(item.penerimaan) || 0, s: cellRight },
+                    { v: Number(item.pengeluaran) || 0, s: cellRight },
+                    { v: Number(item.saldo) || 0, s: cellRight }
+                ]);
+            });
+
+            const saldoAkhir = bkuData.length > 0 ? Number(bkuData[bkuData.length - 1].saldo) || 0 : 0;
+            const totalStyleLabel = { font: boldFont, border: borderAll, fill: { fgColor: { rgb: "F8FAFC" } }, alignment: { horizontal: "center", vertical: "center" } };
+            const totalStyleNum = { font: boldFont, border: borderAll, fill: { fgColor: { rgb: "F8FAFC" } }, alignment: { horizontal: "right", vertical: "center" }, numFmt: "#,##0" };
+
+            wsData.push([
+                { v: "Jumlah", s: totalStyleLabel },
+                { v: "", s: totalStyleLabel },
+                { v: "", s: totalStyleLabel },
+                { v: "", s: totalStyleLabel },
+                { v: "", s: totalStyleLabel },
+                { v: totalTerima, s: totalStyleNum },
+                { v: totalKeluar, s: totalStyleNum },
+                { v: saldoAkhir, s: totalStyleNum }
+            ]);
+
+            const lastRowIdx = wsData.length - 1;
+            const ws = XLSX.utils.aoa_to_sheet(wsData);
+
+            ws['!merges'] = [
+                { s: { r: 0, c: 0 }, e: { r: 0, c: 7 } },
+                { s: { r: 1, c: 0 }, e: { r: 1, c: 7 } },
+                { s: { r: lastRowIdx, c: 0 }, e: { r: lastRowIdx, c: 4 } }
+            ];
+
+            ws['!cols'] = [
+                { wch: 13 }, { wch: 14 }, { wch: 20 }, { wch: 12 }, { wch: 48 }, { wch: 15 }, { wch: 15 }, { wch: 16 }
+            ];
+
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, "Data BKU");
+
+            const safeSekolah = sekolah.replace(/[^a-zA-Z0-9\s]/g, '').trim();
+            const safeBulan = bulan.replace(/[^a-zA-Z0-9\s]/g, '').trim();
+            const fileName = "Import_Sipbos_BKU_" + npsn + "_" + safeSekolah + "_" + safeBulan + ".xlsx";
+            XLSX.writeFile(wb, fileName);
+            tambahLog('File Excel BKU berhasil diunduh: ' + fileName);
+        }
+
+        function tambahLog(pesan) {
+            const logBox = document.getElementById('log-container');
+            const waktu = new Date().toLocaleTimeString();
+            logBox.innerHTML += '<div>[' + waktu + '] ' + pesan + '</div>';
+            logBox.scrollTop = logBox.scrollHeight;
+        }
+
+        function resetTampilan() {
+            if (currentMode === 'RKAS') {
+                rkasData = [];
+                document.getElementById('table-wrapper-rkas').style.display = 'none';
+                document.getElementById('btn-download-rkas').style.display = 'none';
+                document.getElementById('empty-text').innerText = 'Belum Ada Data RKAS';
+            } else if (currentMode === 'RKAS_BULAN') {
+                window.resetKoleksiRkasBulan();
+            } else {
+                bkuData = [];
+                document.getElementById('table-wrapper-bku').style.display = 'none';
+                document.getElementById('empty-text').innerText = 'Belum Ada Data BKU';
+            }
+            document.getElementById('empty-state').style.display = 'block';
+        }
+
+        function eksporExcelBkuKwitansi() {
+            if (typeof XLSX === 'undefined') {
+                alert('Library Excel (XLSX) belum termuat.');
+                return;
+            }
+
+            const tabel = document.getElementById('result-table-bku') || document.querySelector('#table-wrapper-bku table') || document.querySelector('table');
+            if (!tabel) {
+                alert('Tabel BKU belum ditemukan. Silakan unggah/konversi file BKU terlebih dahulu.');
+                return;
+            }
+
+            const rows = Array.from(tabel.querySelectorAll('tbody tr'));
+            if (rows.length === 0) {
+                alert('Tidak ada data BKU untuk diekspor.');
+                return;
+            }
+
+            const headerAoA = [
+                ['Tanggal', 'Kode Kegiatan', 'Kode Rekening', 'No. Bukti', 'Uraian', 'Penerimaan', 'Pengeluaran', 'Saldo'],
+                [1, 2, 3, 4, 5, 6, 7, 8]
+            ];
+
+            const bersihkanAngka = (teks) => {
+                const s = (teks || '').toString().replace(/rp/gi, '').replace(/\s+/g, '').replace(/\./g, '').replace(',', '.').replace(/[^0-9.-]/g, '');
+                if (s === '' || s === '-') return 0;
+                const n = Number(s);
+                return Number.isNaN(n) ? 0 : n;
+            };
+
+            const dataAoA = [];
+            rows.forEach((tr) => {
+                const cells = Array.from(tr.querySelectorAll('td'));
+                if (cells.length < 8) return;
+
+                const tanggal = cells[0].innerText.trim();
+                const kodeKeg = cells[1].innerText.trim();
+                const kodeRek = cells[2].innerText.trim();
+                const noBukti = cells[3].innerText.trim();
+                const uraian = cells[4].innerText.trim();
+                const terima = bersihkanAngka(cells[5].innerText);
+                const keluar = bersihkanAngka(cells[6].innerText);
+                const saldo = bersihkanAngka(cells[7].innerText);
+
+                if (/^jumlah$/i.test(tanggal) || /^jumlah$/i.test(uraian)) return;
+                dataAoA.push([tanggal, kodeKeg, kodeRek, noBukti, uraian, terima, keluar, saldo]);
+            });
+
+            if (dataAoA.length === 0) {
+                alert('Baris transaksi BKU kosong.');
+                return;
+            }
+
+            const aoa = [...headerAoA, ...dataAoA];
+            const ws = XLSX.utils.aoa_to_sheet(aoa);
+
+            const borderTipis = {
+                top: { style: 'thin', color: { rgb: 'CBD5E1' } },
+                bottom: { style: 'thin', color: { rgb: 'CBD5E1' } },
+                left: { style: 'thin', color: { rgb: 'CBD5E1' } },
+                right: { style: 'thin', color: { rgb: 'CBD5E1' } }
+            };
+
+            const lastRow = aoa.length - 1;
+            for (let r = 0; r <= lastRow; r++) {
+                const isHeader = r <= 1;
+                for (let c = 0; c < 8; c++) {
+                    const addr = XLSX.utils.encode_cell({ r, c });
+                    if (!ws[addr]) continue;
+
+                    const isNominal = !isHeader && (c === 5 || c === 6 || c === 7);
+                    ws[addr].s = {
+                        font: { name: 'Calibri', sz: isHeader ? 11 : 10, bold: isHeader },
+                        fill: isHeader ? { fgColor: { rgb: r === 0 ? 'E2E8F0' : 'F1F5F9' } } : undefined,
+                        alignment: {
+                            vertical: 'center',
+                            horizontal: isHeader ? 'center' : (isNominal ? 'right' : (c === 4 ? 'left' : 'center')),
+                            wrapText: c === 4 || isHeader
+                        },
+                        border: borderTipis,
+                        numFmt: isNominal ? '#,##0' : undefined
+                    };
+                }
+            }
+
+            ws['!cols'] = [
+                { wch: 13 }, { wch: 14 }, { wch: 21 }, { wch: 12 }, { wch: 46 }, { wch: 15 }, { wch: 15 }, { wch: 16 }
+            ];
+            ws['!autofilter'] = { ref: 'A1:H1' };
+            ws['!freeze'] = { xSplit: 0, ySplit: 2 };
+
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, 'Data BKU');
+
+            const npsn = (document.getElementById('bku-npsn')?.innerText || '').trim();
+            const sekolah = (document.getElementById('bku-sekolah')?.innerText || '').trim().replace(/[^a-zA-Z0-9\s-]/g, '').replace(/\s+/g, '_');
+            const bulan = (document.getElementById('bku-bulan')?.innerText || '').trim().replace(/[^a-zA-Z0-9\s-]/g, '').replace(/\s+/g, '_');
+
+            const namaFile = `BKU_Kwitansi_${npsn || 'NPSN'}_${sekolah || 'Sekolah'}_${bulan || 'Bulan'}.xlsx`;
+            XLSX.writeFile(wb, namaFile);
+        }
+
+        function bukaTutorial() { const m = document.getElementById('modal-tutorial'); if (m) m.style.display = 'flex'; }
+        function tutupTutorial() { const m = document.getElementById('modal-tutorial'); if (m) m.style.display = 'none'; }
+
+        function eksporExcelBkuKwitansi() {
+    if (typeof XLSX === 'undefined') {
+        alert('Library XLSX (SheetJS) belum termuat.');
+        return;
+    }
+
+    const norm = (s) => (s || '').replace(/\s+/g, ' ').trim().toLowerCase();
+    const getCellText = (cell) => {
+        const inp = cell.querySelector('input, textarea, select');
+        const val = inp ? inp.value : cell.innerText;
+        return (val || '').replace(/\s+/g, ' ').trim();
+    };
+
+    const parseAngka = (val) => {
+        if (typeof val === 'number') return Number.isFinite(val) ? Math.round(val) : null;
+        const cleaned = String(val || '')
+            .replace(/rp/gi, '')
+            .replace(/\s+/g, '')
+            .replace(/\./g, '')
+            .replace(/,/g, '.')
+            .replace(/[^0-9.-]/g, '');
+        if (!cleaned || cleaned === '-' || cleaned === '.') return null;
+        const num = Number(cleaned);
+        return Number.isFinite(num) ? Math.round(num) : null;
+    };
+
+    const fmtAccountingNoSymbol = '#,##0;(#,##0);"-"';
+
+    const semuaTabel = Array.from(document.querySelectorAll('table'));
+    let tabel = semuaTabel.find((t) => {
+        const headText = norm((t.querySelector('thead') || t).innerText);
+        const isRkas = headText.includes('kode rekening') && headText.includes('rincian perhitungan');
+        const isBku =
+            (headText.includes('bukti') || headText.includes('no. bukti')) &&
+            (headText.includes('pengeluaran') || headText.includes('penerimaan') || headText.includes('saldo'));
+        return isBku && !isRkas;
+    });
+
+    if (!tabel) {
+        const kandidat = semuaTabel.filter((t) => {
+            const txt = norm((t.querySelector('thead') || t).innerText);
+            return !txt.includes('kode rekening') || txt.includes('bukti');
+        });
+        kandidat.sort((a, b) => b.querySelectorAll('tr').length - a.querySelectorAll('tr').length);
+        tabel = kandidat[0];
+    }
+
+    if (!tabel) {
+        alert('Tabel BKU yang aktif tidak ditemukan. Pastikan mode/tab BKU sedang terbuka dan datanya sudah muncul.');
+        return;
+    }
+
+    const rows = Array.from(tabel.querySelectorAll('tr'));
+    if (rows.length <= 1) {
+        alert('Data tabel BKU masih kosong.');
+        return;
+    }
+
+    const headerRow = tabel.querySelector('thead tr') || rows[0];
+    const headerCells = Array.from(headerRow.querySelectorAll('th, td')).map((c) => getCellText(c));
+    const headerNorm = headerCells.map(norm);
+
+    const idxNoBukti = headerNorm.findIndex(
+        (h) => h.includes('no. bukti') || h.includes('no bukti') || h.includes('bukti')
+    );
+
+    const kolomAktif = [];
+    headerNorm.forEach((h, i) => {
+        const buang = h.includes('penerimaan') || h === 'saldo' || h.includes('saldo akhir') || h === 'aksi';
+        if (!buang) {
+            kolomAktif.push({ idx: i, nomorAsli: String(i + 1) });
+        }
+    });
+
+    const headerFinal = kolomAktif.map((k) => headerCells[k.idx]);
+    const nomorKolomFinal = kolomAktif.map((k) => k.nomorAsli);
+    const idxPengeluaranFinal = headerFinal.findIndex((h) => norm(h).includes('pengeluaran'));
+
+    const dataRows = [];
+    rows.forEach((tr) => {
+        const cells = Array.from(tr.querySelectorAll('th, td')).map((c) => getCellText(c));
+        if (cells.length === 0 || cells.every((v) => v === '')) return;
+
+        const isHeader = tr === headerRow || tr.parentElement?.tagName === 'THEAD';
+        if (isHeader) return;
+
+        const isSubNomor =
+            cells.filter(Boolean).length >= 3 &&
+            cells.every((v, i) => v === '' || v === String(i + 1));
+        if (isSubNomor) return;
+
+        const nilaiNoBukti = idxNoBukti >= 0 ? (cells[idxNoBukti] || '') : '';
+        const kosong = !nilaiNoBukti || ['-', '—', 'null', 'undefined'].includes(norm(nilaiNoBukti));
+        if (kosong) return;
+
+        dataRows.push(kolomAktif.map((k) => cells[k.idx] || ''));
+    });
+
+    if (dataRows.length === 0) {
+        alert('Tidak ada baris BKU dengan No. Bukti yang bisa diekspor.');
+        return;
+    }
+
+    const teksPanel = document.body.innerText || '';
+    const matchNpsn = teksPanel.match(/NPSN\s+(\d{6,12})/i);
+    const npsn = matchNpsn ? matchNpsn[1] : '';
+    const matchSekolah = teksPanel.match(/Nama Sekolah\s+([^\n\r]+)/i);
+    const namaSekolah = matchSekolah ? matchSekolah[1].trim().replace(/\s+/g, '_') : 'Sekolah';
+
+    const aoa = [
+        ['NPSN', npsn],
+        headerFinal,
+        nomorKolomFinal,
+        ...dataRows,
+    ];
+
+    const ws = XLSX.utils.aoa_to_sheet(aoa);
+
+    const borderThin = {
+        top: { style: 'thin', color: { rgb: '000000' } },
+        bottom: { style: 'thin', color: { rgb: '000000' } },
+        left: { style: 'thin', color: { rgb: '000000' } },
+        right: { style: 'thin', color: { rgb: '000000' } },
+    };
+
+    const totalCols = headerFinal.length;
+    const startTableRow = 1;
+    const numSubRowIdx = startTableRow + 1;
+    const endTableRow = numSubRowIdx + dataRows.length;
+
+    for (let r = startTableRow; r <= endTableRow; r++) {
+        for (let c = 0; c < totalCols; c++) {
+            const addr = XLSX.utils.encode_cell({ r, c });
+            if (!ws[addr]) ws[addr] = { t: 's', v: '' };
+
+            const isHeaderRow = r === startTableRow;
+            const isNumSubRow = r === numSubRowIdx;
+            const isDataPengeluaran = r > numSubRowIdx && c === idxPengeluaranFinal;
+
+            if (isDataPengeluaran) {
+                const angka = parseAngka(ws[addr].v);
+                if (angka !== null) {
+                    ws[addr].t = 'n';
+                    ws[addr].v = angka;
+                    ws[addr].z = fmtAccountingNoSymbol;
+                }
+                ws[addr].s = {
+                    font: { name: 'Calibri', sz: 11, bold: false },
+                    alignment: { vertical: 'top', horizontal: 'right', wrapText: false },
+                    numFmt: fmtAccountingNoSymbol,
+                    border: borderThin,
+                };
+            } else {
+                ws[addr].s = {
+                    font: { name: 'Calibri', sz: 11, bold: isHeaderRow || isNumSubRow },
+                    alignment: {
+                        vertical: 'top',
+                        horizontal: isNumSubRow ? 'center' : 'left',
+                        wrapText: true,
+                    },
+                    border: borderThin,
+                };
+            }
+        }
+    }
+
+    if (ws['A1']) ws['A1'].s = { font: { name: 'Calibri', sz: 11, bold: true } };
+    if (ws['B1']) ws['B1'].s = { font: { name: 'Calibri', sz: 11, bold: true } };
+
+    ws['!cols'] = headerFinal.map((h) => {
+        const hn = norm(h);
+        if (hn.includes('tanggal')) return { wch: 13 };
+        if (hn.includes('kegiatan')) return { wch: 15 };
+        if (hn.includes('rekening')) return { wch: 22 };
+        if (hn.includes('bukti')) return { wch: 13 };
+        if (hn.includes('uraian')) return { wch: 46 };
+        if (hn.includes('pengeluaran')) return { wch: 16 };
+        return { wch: 15 };
+    });
+
+    const idxUraian = headerFinal.findIndex((h) => norm(h).includes('uraian'));
+    ws['!rows'] = aoa.map((row, rIdx) => {
+        if (rIdx === 0) return { hpt: 20 };
+        if (rIdx === 1) return { hpt: 22 };
+        if (rIdx === 2) return { hpt: 19 };
+        const uraian = idxUraian >= 0 ? String(row[idxUraian] || '') : '';
+        const lines = Math.max(1, Math.ceil(uraian.length / 42));
+        return { hpt: Math.max(20, lines * 15 + 4) };
+    });
+
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, 'Data BKU');
+
+    const namaBulanId = [
+        'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+        'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
+    ];
+
+    const ambilNamaBulan = () => {
+        const matchBulanPanel = teksPanel.match(
+            /Bulan\s+(Januari|Februari|Maret|April|Mei|Juni|Juli|Agustus|September|Oktober|November|Desember)(?:\s+(\d{4}))?/i
+        );
+        if (matchBulanPanel) {
+            const bln = matchBulanPanel[1].charAt(0).toUpperCase() + matchBulanPanel[1].slice(1).toLowerCase();
+            const thn = matchBulanPanel[2] || '';
+            return thn ? `${bln}_${thn}` : bln;
+        }
+
+        const idxTanggal = headerFinal.findIndex((h) => norm(h).includes('tanggal'));
+        if (idxTanggal >= 0 && dataRows[0]?.[idxTanggal]) {
+            const tglStr = String(dataRows[0][idxTanggal]);
+            const m = tglStr.match(/(\d{1,2})[-/](\d{1,2})[-/](\d{4})/);
+            if (m) {
+                const idxBln = Number(m[2]) - 1;
+                if (idxBln >= 0 && idxBln < 12) {
+                    return `${namaBulanId[idxBln]}_${m[3]}`;
+                }
+            }
+        }
+
+        const sekarang = new Date();
+        return `${namaBulanId[sekarang.getMonth()]}_${sekarang.getFullYear()}`;
+    };
+
+    const periodeBulan = ambilNamaBulan();
+    const bersihNama = (s) => (s || '').replace(/[^a-zA-Z0-9_-]+/g, '_').replace(/^_+|_+$/g, '');
+    const namaFile = `BKU_Kwitansi_${periodeBulan}_${bersihNama(namaSekolah) || 'Sekolah'}.xlsx`;
+    XLSX.writeFile(wb, namaFile, { cellStyles: true });
+    }
+    </script>
+
+    <!-- MODAL PANDUAN LENGKAP & ELEGAN (URUT: 1. RKAS TAHAP -> 2. RKAS BULAN -> 3. BKU) -->
+    <div id="modal-tutorial" style="display:none; position:fixed; inset:0; z-index:9999; background:rgba(2,14,13,0.82); backdrop-filter:blur(6px); align-items:center; justify-content:center; padding:18px;">
+        <div style="width:100%; max-width:780px; max-height:88vh; display:flex; flex-direction:column; border-radius:20px; border:1px solid rgba(244,196,48,0.4); background:linear-gradient(165deg, #0b2d2a 0%, #061817 100%); color:#f8fafc; box-shadow:0 28px 70px rgba(0,0,0,0.65); font-family:'Plus Jakarta Sans', system-ui, -apple-system, sans-serif; overflow:hidden;">
+
+            <!-- Header Modal -->
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:14px; padding:20px 26px; background:linear-gradient(90deg, rgba(244,196,48,0.12) 0%, rgba(16,185,129,0.08) 100%); border-bottom:1px solid rgba(255,255,255,0.12); flex-shrink:0;">
+                <div style="display:flex; align-items:center; gap:14px;">
+                    <div style="width:44px; height:44px; border-radius:12px; background:linear-gradient(135deg, #fde047 0%, #f59e0b 100%); color:#0f172a; display:flex; align-items:center; justify-content:center; font-size:20px; box-shadow:0 4px 14px rgba(245,158,11,0.35);">
+                        <i class="fa-solid fa-book-open"></i>
+                    </div>
+                    <div>
+                        <h3 style="margin:0; font-size:19px; font-weight:800; letter-spacing:0.3px; background:linear-gradient(90deg, #ffffff 0%, #fde68a 75%); -webkit-background-clip:text; background-clip:text; color:transparent;">
+                            Panduan Konversi ARKAS &amp; BKU
+                        </h3>
+                        <p style="margin:3px 0 0; font-size:12px; color:#cbd5e1; font-weight:500;">
+                            Langkah cepat &amp; tepat konversi PDF ke Excel SIPBOS &amp; Kwitansi
+                        </p>
+                    </div>
+                </div>
+                <button type="button" onclick="tutupTutorial()" style="background:rgba(255,255,255,0.08); color:#f8fafc; border:1px solid rgba(255,255,255,0.18); border-radius:10px; padding:8px 14px; font-size:12.5px; font-weight:700; cursor:pointer; transition:all 0.2s;" onmouseover="this.style.background='rgba(239,68,68,0.25)'; this.style.borderColor='rgba(239,68,68,0.5)';" onmouseout="this.style.background='rgba(255,255,255,0.08)'; this.style.borderColor='rgba(255,255,255,0.18)';">
+                    ✕ Tutup
+                </button>
+            </div>
+
+            <!-- Isi Panduan (Scrollable) -->
+            <div style="padding:22px 26px; overflow-y:auto; display:flex; flex-direction:column; gap:16px; line-height:1.6;">
+
+                <!-- 1. KONVERSI RKAS TAHAP -->
+                <div style="background:rgba(15,23,42,0.48); border:1px solid rgba(56,189,248,0.35); border-radius:14px; padding:18px 20px;">
+                    <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+                        <div style="display:flex; align-items:center; gap:9px; font-size:14.5px; font-weight:800; color:#7dd3fc;">
+                            <span style="display:inline-flex; align-items:center; justify-content:center; width:26px; height:26px; border-radius:8px; background:rgba(56,189,248,0.2); color:#7dd3fc; font-size:13px;">
+                                <i class="fa-solid fa-table-columns"></i>
+                            </span>
+                            1. Konversi RKAS Tahap
+                        </div>
+                        <span style="font-size:10.5px; font-weight:700; padding:3px 10px; border-radius:999px; background:rgba(56,189,248,0.18); color:#bae6fd; border:1px solid rgba(56,189,248,0.35);">
+                            Siap Impor SIPBOS
+                        </span>
+                    </div>
+
+                    <div style="display:flex; flex-direction:column; gap:10px; font-size:13px; color:#e2e8f0;">
+                        <div style="display:flex; align-items:flex-start; gap:12px;">
+                            <span style="flex-shrink:0; width:22px; height:22px; border-radius:50%; background:#38bdf8; color:#0f172a; font-weight:800; font-size:11.5px; display:flex; align-items:center; justify-content:center; margin-top:1px;">1</span>
+                            <div>Pilih tab <b style="color:#7dd3fc;">RKAS</b> lalu klik tombol <b>Pilih Dokumen RKAS</b> (atau seret file PDF RKAS Versi Tahap ke kotak unggah).</div>
+                        </div>
+                        <div style="display:flex; align-items:flex-start; gap:12px;">
+                            <span style="flex-shrink:0; width:22px; height:22px; border-radius:50%; background:#38bdf8; color:#0f172a; font-weight:800; font-size:11.5px; display:flex; align-items:center; justify-content:center; margin-top:1px;">2</span>
+                            <div>Identitas <b>NPSN</b>, <b>Nama Sekolah</b>, dan <b>Kecamatan</b> otomatis terbaca di panel kiri. Warna baris tabel mengikuti hierarki program (<i>merah muda, hijau, oranye, dan putih</i>).</div>
+                        </div>
+                        <div style="display:flex; align-items:flex-start; gap:12px;">
+                            <span style="flex-shrink:0; width:22px; height:22px; border-radius:50%; background:#f4c430; color:#0f172a; font-weight:800; font-size:11.5px; display:flex; align-items:center; justify-content:center; margin-top:1px;">3</span>
+                            <div>Klik <b style="color:#fde047;">Ekspor Excel</b> untuk mengunduh file Excel RKAS Tahap yang sudah rapi dan siap diimpor ke SIPBOS.</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. KONVERSI RKAS BULAN (BISA MULTI-FILE) -->
+                <div style="background:rgba(15,23,42,0.5); border:1px solid rgba(167,139,250,0.38); border-radius:14px; padding:18px 20px;">
+                    <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+                        <div style="display:flex; align-items:center; gap:9px; font-size:14.5px; font-weight:800; color:#fde68a;">
+                            <span style="display:inline-flex; align-items:center; justify-content:center; width:26px; height:26px; border-radius:8px; background:rgba(167,139,250,0.2); color:#c4b5fd; font-size:13px;">
+                                <i class="fa-solid fa-receipt"></i>
+                            </span>
+                            2. Konversi RKAS Bulan (Bisa Multi-File)
+                        </div>
+                        <span style="font-size:10.5px; font-weight:700; padding:3px 10px; border-radius:999px; background:rgba(167,139,250,0.2); color:#ddd6fe; border:1px solid rgba(167,139,250,0.35);">
+                            Untuk Rencana Kwitansi
+                        </span>
+                    </div>
+
+                    <div style="display:flex; flex-direction:column; gap:10px; font-size:13px; color:#e2e8f0;">
+                        <div style="display:flex; align-items:flex-start; gap:12px;">
+                            <span style="flex-shrink:0; width:22px; height:22px; border-radius:50%; background:#40E0D0; color:#0f172a; font-weight:800; font-size:11.5px; display:flex; align-items:center; justify-content:center; margin-top:1px;">1</span>
+                            <div>Pilih tab <b style="color:#5eead4;">RKAS Bulan</b>, lalu klik <b style="color:#5eead4;">Pilih RKAS Bulan</b>. Anda dapat memilih <b>beberapa file PDF sekaligus</b> (misalnya Januari, Februari, Maret) atau menyeretnya ke kotak unggah.</div>
+                        </div>
+                        <div style="display:flex; align-items:flex-start; gap:12px;">
+                            <span style="flex-shrink:0; width:22px; height:22px; border-radius:50%; background:#40E0D0; color:#0f172a; font-weight:800; font-size:11.5px; display:flex; align-items:center; justify-content:center; margin-top:1px;">2</span>
+                            <div>Seluruh baris berkode rekening dari tiap bulan otomatis digabung dan langsung tampil pada tabel halaman lengkap dengan kolom <b>Bulan</b>. Jumlah bulan tersimpan terlihat pada badge status di atas tabel.</div>
+                        </div>
+                        <div style="display:flex; align-items:flex-start; gap:12px;">
+                            <span style="flex-shrink:0; width:22px; height:22px; border-radius:50%; background:#a78bfa; color:#0f172a; font-weight:800; font-size:11.5px; display:flex; align-items:center; justify-content:center; margin-top:1px;">3</span>
+                            <div>Klik <span style="display:inline-block; padding:1px 8px; border-radius:999px; background:linear-gradient(135deg,#a78bfa,#7c3aed); color:#fff; font-weight:700; font-size:11.5px;">Ekspor Gabungan</span> untuk mengunduh file Excel gabungan bertabel rapi (lengkap dengan rumus <code>Volume × Tarif</code>, format angka ribuan, <i>AutoFilter</i>, dan header beku) tanpa perlu menekan tombol lain.</div>
+                        </div>
+                        <div style="display:flex; align-items:flex-start; gap:12px;">
+                            <span style="flex-shrink:0; width:22px; height:22px; border-radius:50%; background:#cbd5e1; color:#0f172a; font-weight:800; font-size:11.5px; display:flex; align-items:center; justify-content:center; margin-top:1px;">4</span>
+                            <div>Klik <b style="color:#e2e8f0;">Reset</b> kapan saja jika ingin mengosongkan koleksi dan mengunggah ulang dari awal.</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3. KONVERSI & EDIT BKU -->
+                <div style="background:rgba(15,23,42,0.48); border:1px solid rgba(110,231,183,0.35); border-radius:14px; padding:18px 20px;">
+                    <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+                        <div style="display:flex; align-items:center; gap:9px; font-size:14.5px; font-weight:800; color:#6ee7b7;">
+                            <span style="display:inline-flex; align-items:center; justify-content:center; width:26px; height:26px; border-radius:8px; background:rgba(110,231,183,0.18); color:#6ee7b7; font-size:13px;">
+                                <i class="fa-solid fa-book"></i>
+                            </span>
+                            3. Konversi &amp; Edit BKU
+                        </div>
+                        <span style="font-size:10.5px; font-weight:700; padding:3px 10px; border-radius:999px; background:rgba(110,231,183,0.15); color:#a7f3d0; border:1px solid rgba(110,231,183,0.35);">
+                            Edit Langsung &amp; Validasi
+                        </span>
+                    </div>
+
+                    <div style="display:flex; flex-direction:column; gap:10px; font-size:13px; color:#e2e8f0;">
+                        <div style="display:flex; align-items:flex-start; gap:12px;">
+                            <span style="flex-shrink:0; width:22px; height:22px; border-radius:50%; background:#6ee7b7; color:#0f172a; font-weight:800; font-size:11.5px; display:flex; align-items:center; justify-content:center; margin-top:1px;">1</span>
+                            <div>Pilih tab <b style="color:#6ee7b7;">BKU</b> lalu unggah file PDF Buku Kas Umum. Semua transaksi beserta identitas BKU akan otomatis terpetakan ke tabel.</div>
+                        </div>
+                        <div style="display:flex; align-items:flex-start; gap:12px;">
+                            <span style="flex-shrink:0; width:22px; height:22px; border-radius:50%; background:#6ee7b7; color:#0f172a; font-weight:800; font-size:11.5px; display:flex; align-items:center; justify-content:center; margin-top:1px;">2</span>
+                            <div>Semua kolom dapat <b>diedit langsung</b> dengan mengklik sel. Gunakan tombol <b style="color:#4ade80;">Rapikan</b> untuk menyatukan <b>No. Bukti</b> yang sama tanpa mengulang kata, mempertahankan urutan sesuai PDF, serta menghitung ulang saldo berjalan.</div>
+                        </div>
+                        <div style="display:flex; align-items:flex-start; gap:12px;">
+                            <span style="flex-shrink:0; width:22px; height:22px; border-radius:50%; background:#6ee7b7; color:#0f172a; font-weight:800; font-size:11.5px; display:flex; align-items:center; justify-content:center; margin-top:1px;">3</span>
+                            <div>Periksa <b>Kontrol Validasi Jumlah</b> di panel kiri (bandingkan Total Penerimaan PDF dengan Tabel), lalu klik <b style="color:#f9a8d4;">Ekspor Excel</b> atau <b style="color:#38bdf8;">Ekspor Excel BKU (Kwitansi)</b>.</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- KOTAK TIPS & PRIVASI -->
+                <div style="display:flex; align-items:flex-start; gap:12px; padding:14px 16px; border-radius:12px; background:linear-gradient(90deg, rgba(244,196,48,0.12) 0%, rgba(16,185,129,0.1) 100%); border:1px solid rgba(244,196,48,0.3); font-size:12.5px; color:#fef3c7;">
+                    <i class="fa-solid fa-shield-halved" style="font-size:18px; color:#f4c430; margin-top:2px; flex-shrink:0;"></i>
+                    <div>
+                        <b style="color:#fde68a;">Tips &amp; Keamanan Data:</b> Pastikan PDF yang diunggah adalah hasil ekspor asli (bukan hasil scan/foto) agar koordinat teks, kode rekening, dan nominal terbaca akurat. Seluruh proses berjalan <b>lokal di browser Anda</b>, data sekolah tidak pernah dikirim atau disimpan ke server.
+                    </div>
+                </div>
+
+                <!-- PENUTUP -->
+                <div style="text-align:center; padding:8px 0 4px;">
+                    <p style="margin:0; font-size:13.5px; color:#cbd5e1; font-weight:500;">Semoga Bermanfaat</p>
+                    <p style="margin:2px 0 0; font-size:16px; font-weight:800; letter-spacing:0.6px; background:linear-gradient(90deg, #fde68a 0%, #f4c430 100%); -webkit-background-clip:text; background-clip:text; color:transparent;">CEO 241</p>
+                </div>
+            </div>
+
+            <!-- Footer Modal -->
+            <div style="padding:14px 26px; border-top:1px solid rgba(255,255,255,0.1); background:rgba(0,0,0,0.2); display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; flex-shrink:0;">
+                <span style="font-size:11.5px; color:#94a3b8;">
+                    <i class="fa-solid fa-circle-info"></i> Butuh pengecekan baris? Buka menu <b>LOG EKSTRAKSI</b> di pojok kiri bawah.
+                </span>
+                <button type="button" onclick="tutupTutorial()" style="padding:8px 20px; border-radius:999px; border:none; background:linear-gradient(135deg, #fde047 0%, #f59e0b 100%); color:#0f172a; font-size:12.5px; font-weight:800; cursor:pointer;">
+                    Mengerti, Mulai Gunakan
+                </button>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
