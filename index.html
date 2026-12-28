@@ -1560,12 +1560,6 @@
                     .trim();
             }
 
-            function normalisasiRekening(teks) {
-                const compact = String(teks || '').replace(/\s+/g, '');
-                const m = compact.match(/(5\.\d\.\d{2}\.\d{2}\.\d{2}\.\d{2,4})/);
-                return m ? m[1] : '';
-            }
-
             let dataRows = [];
             let lastAnchor = null;
             let currentPage = -1;
@@ -1593,9 +1587,22 @@
 
                 if (tglMatch) {
                     const tglStr = tglMatch[1] + '-' + tglMatch[2] + '-' + tglMatch[3];
-                    const tglEndX = leftItems[0].x;
-                    const midItems = row.items.filter(it => it.x > tglEndX + 2 && it.x < bNominalStart).sort((a, b) => a.x - b.x);
-                    const midText = midItems.map(it => it.str.trim()).join(' ').replace(/\s+/g, ' ').trim();
+                    const sisaKiri = leftStr
+                        .replace(/^(\d{2})[\s\-\.\/](\d{2})[\s\-\.\/](\d{4})\b/, '')
+                        .replace(/^[,;\-\s]+/, '')
+                        .trim();
+
+                    const tglItem = leftItems[0];
+                    const tglRightX = (tglItem.x || x1) + (tglItem.width || 45);
+                    const midItems = row.items
+                        .filter(it => it.x >= tglRightX - 4 && it.x < bNominalStart)
+                        .sort((a, b) => a.x - b.x);
+
+                    const midText = [sisaKiri, ...midItems.map(it => it.str.trim())]
+                        .filter(Boolean)
+                        .join(' ')
+                        .replace(/\s+/g, ' ')
+                        .trim();
 
                     const cTerima = [], cKeluar = [], cSaldo = [];
                     row.items.forEach(it => {
@@ -1672,7 +1679,8 @@
                     }
                 }
             }
-function cariEkorRekeningDiHalaman(anchor, rekAwal) {
+
+            function cariEkorRekeningDiHalaman(anchor, rekAwal) {
                 if (!rekAwal) return '';
                 const rekItem = allRows.find(r =>
                     r.page === anchor.page &&
@@ -1686,7 +1694,7 @@ function cariEkorRekeningDiHalaman(anchor, rekAwal) {
 
                 const kandidat = allRows
                     .filter(r => {
-                        const dy = anchor.y - r.y; // baris di bawah anchor
+                        const dy = anchor.y - r.y;
                         if (r.page !== anchor.page || dy <= 2 || dy > 22) return false;
                         return r.items.some(it => {
                             const t = it.str.trim();
@@ -1701,6 +1709,7 @@ function cariEkorRekeningDiHalaman(anchor, rekAwal) {
                 const hit = kandidat[0].items.find(it => /^\d{2}$/.test(it.str.trim()));
                 return hit ? hit.str.trim() : '';
             }
+
             anchors.forEach(item => {
                 // 1. Kode Kegiatan
                 let kodeKegiatan = "";
@@ -1716,7 +1725,7 @@ function cariEkorRekeningDiHalaman(anchor, rekAwal) {
                     noBukti = buktiMatch[1].toUpperCase();
                 }
 
-                // 3. Kode Rekening (perbaikan: gabungkan token prefix/mid/suffix dengan aman)
+                // 3. Kode Rekening
                 let kodeRekening = "";
                 let ekorRekening = "";
                 const kandidatBaris = [item.midText, ...item.suffixLines, ...item.prefixLines];
@@ -1725,17 +1734,14 @@ function cariEkorRekeningDiHalaman(anchor, rekAwal) {
                     const baris = String(kandidatBaris[idx] || '').trim();
                     const barisCompact = baris.replace(/\s+/g, '');
 
-                    // Sudah utuh 4 digit di akhir (5.1.02.01.01.0024)
                     const mPenuh = barisCompact.match(/(5\.\d\.\d{2}\.\d{2}\.\d{2}\.\d{4})/);
                     if (mPenuh) {
                         kodeRekening = mPenuh[1];
                         break;
                     }
 
-                    // Terpotong di 2 digit terakhir (5.1.02.01.01.00)
                     const mAwal = barisCompact.match(/(5\.\d\.\d{2}\.\d{2}\.\d{2}\.\d{2})(?!\d)/);
                     if (mAwal) {
-                        // Cek apakah 2 digit ekor ada di sisa baris yang sama (setelah titik/spasi)
                         const sisaBaris = barisCompact.slice(mAwal.index + mAwal[1].length);
                         const mEkorSama = sisaBaris.match(/^\.?(\d{2})(?!\d)/);
                         if (mEkorSama) {
@@ -1744,7 +1750,6 @@ function cariEkorRekeningDiHalaman(anchor, rekAwal) {
                             break;
                         }
 
-                        // Cek baris-baris berikutnya untuk ekor 2 digit (mis. "24", "29", "61")
                         for (let j = idx + 1; j < kandidatBaris.length; j++) {
                             const nextCompact = String(kandidatBaris[j] || '').replace(/\s+/g, '').trim();
                             const mEkor = nextCompact.match(/^(\d{2})(?!\d)/);
@@ -1759,42 +1764,56 @@ function cariEkorRekeningDiHalaman(anchor, rekAwal) {
                         break;
                     }
                 }
-if (/^5\.\d(?:\.\d{2}){4}$/.test(kodeRekening)) {
+
+                if (/^5\.\d(?:\.\d{2}){4}$/.test(kodeRekening)) {
                     const ekor = cariEkorRekeningDiHalaman(item, kodeRekening);
                     if (ekor) {
-                        kodeRekening = kodeRekening + ekor; // atau `${kodeRekening}.${ekor}` jika ingin bertitik
+                        ekorRekening = ekor;
+                        kodeRekening = kodeRekening + ekor;
                         item.suffixLines = item.suffixLines.filter(s => s.trim() !== ekor);
                     }
                 }
-                // 4. Uraian (pastikan kode kegiatan, no bukti, kode rekening, dan ekor 2 digit tidak bocor)
-                let uraian = item.midText;
-                if (kodeKegiatan) uraian = uraian.replace(kodeKegiatan, ' ');
+
+                // 4. Uraian — GABUNGKAN prefixLines + midText + suffixLines
+                let uraianMid = item.midText;
+                if (kodeKegiatan) uraianMid = uraianMid.replace(kodeKegiatan, ' ');
                 if (noBukti) {
-                    const idxBukti = uraian.toUpperCase().indexOf(noBukti);
-                    if (idxBukti !== -1) uraian = uraian.slice(idxBukti + noBukti.length);
+                    const idxBukti = uraianMid.toUpperCase().indexOf(noBukti);
+                    if (idxBukti !== -1) uraianMid = uraianMid.slice(idxBukti + noBukti.length);
                 }
                 if (kodeRekening) {
                     const polaRek = kodeRekening.split('').join('\\s*\\.?\\s*');
-                    uraian = uraian.replace(new RegExp(polaRek, 'g'), ' ');
+                    uraianMid = uraianMid.replace(new RegExp(polaRek, 'g'), ' ');
                 }
 
-                const suffixBersih = item.suffixLines.filter((s) => {
+                const isBarisRekeningAtauEkor = (s) => {
                     const t = String(s || '').trim();
-                    if (!t) return false;
-                    if (ekorRekening && new RegExp(`^${ekorRekening}$`).test(t)) return false;
-                    if (/^5\.\d(?:\.\d{2}){3,4}\s*\d{0,2}$/.test(t.replace(/\s+/g, ''))) return false;
-                    return true;
-                });
+                    if (!t) return true;
+                    const compact = t.replace(/\s+/g, '');
+                    if (/^5\.\d(?:\.\d{2}){3,4}\.?\d{0,4}$/.test(compact)) return true;
+                    if (ekorRekening && new RegExp(`^\\.?${ekorRekening}$`).test(compact)) return true;
+                    if (/^\d{2}$/.test(compact) && kodeRekening.endsWith(compact)) return true;
+                    return false;
+                };
 
-                const prefixBersih = item.prefixLines.filter((p) => {
-                    const t = String(p || '').replace(/\s+/g, '').trim();
-                    return !/^5\.\d(?:\.\d{2}){3,4}/.test(t);
-                });
+                const bersihEkorDiBaris = (s) => {
+                    let t = String(s || '').trim();
+                    if (ekorRekening) {
+                        t = t.replace(new RegExp(`^\\.?${ekorRekening}(?=\\s+[A-Za-z(]|$)`, 'i'), '').trim();
+                    }
+                    return t;
+                };
 
-                uraian = rapikanTeksSpasi([uraian, ...suffixBersih].join(' '));
-                if (!uraian && prefixBersih.length) {
-                    uraian = rapikanTeksSpasi(prefixBersih.join(' '));
+                const prefixBersih = item.prefixLines.filter(p => !isBarisRekeningAtauEkor(p)).map(bersihEkorDiBaris).filter(Boolean);
+                const suffixBersih = item.suffixLines.filter(s => !isBarisRekeningAtauEkor(s)).map(bersihEkorDiBaris).filter(Boolean);
+
+                const bagianUraian = [...prefixBersih, uraianMid, ...suffixBersih].filter(Boolean);
+                uraian = rapikanTeksSpasi(bagianUraian.join(' '));
+
+                if (ekorRekening) {
+                    uraian = uraian.replace(new RegExp(`^${ekorRekening}(?=\\s|[A-Za-z(])`), ' ').trim();
                 }
+                uraian = uraian.replace(/^\d{2}(?=\s+(?:\(|Transaksi|Eselon|Biaya|Belanja|Terima|Setor)\b)/i, ' ').trim();
 
                 bkuData.push({
                     tanggal: item.tanggal,
@@ -1813,6 +1832,9 @@ if (/^5\.\d(?:\.\d{2}){4}$/.test(kodeRekening)) {
                 return;
             }
 
+            if (typeof bersihkanUraianBkuGlobal === 'function') {
+                bersihkanUraianBkuGlobal(bkuData);
+            }
             tampilkanTabelBku();
             tambahLog('SUKSES! Total ' + bkuData.length + ' transaksi BKU berhasil dipetakan dengan batas baris akurat.');
         }
@@ -1911,134 +1933,338 @@ if (/^5\.\d(?:\.\d{2}){4}$/.test(kodeRekening)) {
             if (bkuData.length === 0) resetTampilan();
             else rapikanBku();
         }
+        window.MEMORI_AWALAN_BKU = window.MEMORI_AWALAN_BKU || new Map();
 
-        function rapikanBku() {
-    const normalKey = (b) => String(b || '').replace(/\s+/g, '').trim().toUpperCase();
-    const tokenize = (s) => String(s || '')
-        .replace(/\s+/g, ' ')
-        .trim()
-        .split(/\s+/)
-        .filter(Boolean);
+        function bersihkanUraianBkuGlobal(data = bkuData) {
+            if (!Array.isArray(data) || data.length === 0) return data;
 
-    // Helper: gabungkan uraian dalam No. Bukti yang sama tanpa mengulang kata/frasa yang sama
-    function gabungkanUraianTanpaUlang(listUraian) {
-        const bersih = listUraian
-            .map(u => String(u || '').replace(/\s+/g, ' ').trim())
-            .filter(Boolean);
+            const norm = (s) => String(s || '').replace(/\s+/g, ' ').trim();
+            const normRek = (r) => String(r || '').replace(/\s+/g, '').trim();
+            const normKeg = (k) => String(k || '').replace(/\s+/g, '').replace(/\.+$/, '').trim();
+            const rxPajak = /^(?:Terima|Setor)\s+(?:PPN|PPh(?:\s*(?:21|22|23|24|25|26|29|4\s*\(?\s*2\s*\)?|Final|Pasal\s*\d+))?|Pajak\s+(?:Daerah|PB1|Restribusi|Bunga))\b/i;
 
-        if (bersih.length <= 1) return bersih[0] || '';
+            const buangKodeDanEkor = (teks, rek = '', keg = '') => {
+                let s = norm(teks);
+                if (!s) return '';
 
-        // 1. Cek apakah semua uraian punya awalan kata (prefix) yang sama minimal 2 kata
-        const tokenLists = bersih.map(tokenize);
-        let prefixLen = 0;
-        const minLen = Math.min(...tokenLists.map(t => t.length));
+                // Buang pola "Terima/Setor PPN 05.02.04. 02 (Transaksi SIPLah)" -> "Terima/Setor PPN (Transaksi SIPLah)"
+                s = s.replace(
+                    /\b((?:Terima|Setor)\s+(?:PPN|PPh(?:\s*\d+)?|Pajak))\s+\d{2}\.\d{2}\.\d{2}\.?\s+\d{1,4}(?=\s*\()/gi,
+                    '$1'
+                );
 
-        while (prefixLen < minLen) {
-            const candidate = tokenLists[0][prefixLen].toLowerCase();
-            if (tokenLists.every(t => t[prefixLen].toLowerCase() === candidate)) {
-                prefixLen++;
-            } else {
-                break;
-            }
-        }
+                // Buang kode kegiatan di awal uraian atau tepat sebelum "(Transaksi SIPLah)"
+                if (keg) {
+                    const kegEsc = keg.split('.').map(p => p.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('\\s*\\.\\s*');
+                    s = s.replace(new RegExp(`(^|\\s)${kegEsc}\\s*\\.?\\s*`, 'gi'), '$1');
+                }
+                s = s.replace(/(^|\s)\d{2}\.\d{2}\.\d{2}\.?\s*(?=\d{0,2}\s*\(?\s*Transaksi\s+SIPLah)/gi, '$1');
 
-        if (prefixLen >= 2) {
-            const prefix = tokenLists[0].slice(0, prefixLen).join(' ');
-            const suffixParts = [];
-            const seenSuffix = new Set();
+                // Buang kode rekening penuh/parsial
+                s = s.replace(/\b5\.\d(?:\s*\.?\s*\d{1,4}){2,5}\b/g, ' ');
+                if (rek.length >= 8) {
+                    const rekEsc = rek.split('').map(ch => ch.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('\\s*\\.?\\s*');
+                    s = s.replace(new RegExp(rekEsc, 'gi'), ' ');
+                }
 
-            tokenLists.forEach(tokens => {
-                const rest = tokens.slice(prefixLen).join(' ').trim();
-                if (!rest) return;
-                const key = rest.toLowerCase();
-                if (!seenSuffix.has(key)) {
-                    seenSuffix.add(key);
-                    suffixParts.push(rest);
+                // Buang nomor bukti yang nyangkut
+                s = s.replace(/\b(?:BPU|BNU|BKU|STS|SP2D|SPP|SPM)[A-Z0-9\-\/\.]*\b/gi, ' ');
+
+                // Ambil 2 digit terakhir kode rekening (ekor kode rekening yang sering turun ke baris berikutnya di PDF)
+                const ekorRek = rek.match(/(\d{2})$/) ? rek.match(/(\d{2})$/)[1] : '';
+
+                // Buang ekor 2 digit yang nyasar di tengah kalimat secara universal (mis. "Empat, 03 Eselon IV", "... 03 ...")
+                if (ekorRek) {
+                    // Pola setelah tanda baca (koma, titik koma, titik dua, kurung, strip)
+                    s = s.replace(new RegExp(`([,;:\\-\\(]\\s*)${ekorRek}\\s+(?=[A-Za-z])`, 'g'), '$1');
+                    // Pola di awal uraian
+                    s = s.replace(new RegExp(`^${ekorRek}(?=\\s|[A-Za-z(])`), ' ');
+                    // Pola umum: angka 2 digit tepat sama dengan ekor rekening yang diapit spasi sebelum huruf (bukan satuan/jam/km/dll)
+                    s = s.replace(new RegExp(`\\s+${ekorRek}\\s+(?=[A-Z][a-zA-Z])`, 'g'), ' ');
+                }
+
+                // Buang ekor 2 digit di awal uraian atau sebelum "(Transaksi SIPLah)" 
+                if (ekorRek) {
+                    s = s.replace(new RegExp(`^${ekorRek}(?=\\s|[A-Za-z(])`), ' ');
+                }
+                s = s
+                    .replace(/^\d{1,2}(?=\s+(?:\(|Transaksi|Eselon|Biaya|Belanja|Honor|Terima|Setor|PPN|PPh|Pajak)\b)/i, ' ')
+                    .replace(/(\b(?:PPN|PPh(?:\s*\d+)?|Pajak)\s+)\d{1,4}(?=\s*\()/gi, '$1')
+                    .replace(/\s+\d{1,2}(?=\s*\(\s*Transaksi\s+SIPLah\s*\))/gi, ' ');
+
+                return norm(s);
+            };
+
+            // 1. Kumpulkan rujukan uraian bersih per rekening & nominal (mengabaikan "Lain-lain - Buku" dan teks terpotong)
+            const rujukanRek = new Map();
+            const rujukanNominal = new Map();
+
+            data.forEach((row) => {
+                if (!row) return;
+                const rek = normRek(row.kodeRekening);
+                const keg = normKeg(row.kodeKegiatan);
+                const nominal = Math.max(Number(row.penerimaan) || 0, Number(row.pengeluaran) || 0);
+                const u = buangKodeDanEkor(row.uraian, rek, keg);
+                if (!u) return;
+
+                const isTerpotong = /^(?:(?:Terima|Setor)\s+(?:PPN|PPh[^\s(]*|Pajak[^\s(]*)\s*)?(?:\(\s*Transaksi\s+SIPLah\s*\)|Transaksi\s+SIPLah)$/i.test(u);
+                const isLainBuku = /^lain-lain\s*-\s*buku$/i.test(u);
+                if (isTerpotong || isLainBuku) return;
+
+                if (rek && u.length > (rujukanRek.get(rek) || '').length) {
+                    rujukanRek.set(rek, u);
+                }
+                if (nominal > 0 && u.length > (rujukanNominal.get(nominal) || '').length) {
+                    rujukanNominal.set(nominal, u);
                 }
             });
 
-            return suffixParts.length ? `${prefix} (${suffixParts.join(', ')})` : prefix;
-        }
+            // 2. Bersihkan & pulihkan baris yang hanya tersisa "(Transaksi SIPLah)" / "Terima/Setor PPN (Transaksi SIPLah)"
+            data.forEach((row) => {
+                if (!row) return;
+                const rek = normRek(row.kodeRekening);
+                const keg = normKeg(row.kodeKegiatan);
+                const terima = Number(row.penerimaan) || 0;
+                const keluar = Number(row.pengeluaran) || 0;
+                const nominal = Math.max(terima, keluar);
 
-        // 2. Fallback: gabungkan frasa unik tanpa mengulang kata/uraian yang persis sama
-        const seenPhrases = new Set();
-        const hasil = [];
-        bersih.forEach(u => {
-            const key = u.toLowerCase();
-            if (!seenPhrases.has(key)) {
-                seenPhrases.add(key);
-                hasil.push(u);
-            }
-        });
-        return hasil.join(', ');
-    }
+                let u = buangKodeDanEkor(row.uraian, rek, keg);
+                if (!u) {
+                    row.uraian = '';
+                    return;
+                }
 
-    // 1. Gabungkan baris dengan No. Bukti yang sama (urutan tetap sesuai file PDF BKU)
-    let hasilGabung = [];
-    let mapBukti = {};
+                const hanyaSiplah = /^(?:(?:Terima|Setor)\s+(?:PPN|PPh[^\s(]*|Pajak[^\s(]*)\s*)?(?:\(\s*Transaksi\s+SIPLah\s*\)|Transaksi\s+SIPLah)$/i.test(u);
+                if (hanyaSiplah) {
+                    const arah = terima > 0 && keluar === 0 ? 'Terima' : 'Setor';
+                    const mJenis = u.match(/\b(PPh(?:\s*\d+)?|Pajak|PPN)\b/i);
+                    const jenis = mJenis ? mJenis[1] : 'PPN';
+                    const ref = rujukanRek.get(rek) || rujukanNominal.get(nominal) || '';
 
-    bkuData.forEach(function (item) {
-        let tgl = (item.tanggal || '').trim();
-        let keg = (item.kodeKegiatan || '').replace(/\s+/g, '').trim();
-        let rek = (item.kodeRekening || '').replace(/\s+/g, '').trim();
-        let bukti = normalKey(item.noBukti);
-        let uraian = (item.uraian || '').replace(/\s+/g, ' ').trim();
-        let terima = Number(item.penerimaan) || 0;
-        let keluar = Number(item.pengeluaran) || 0;
-        let saldoAwal = Number(item.saldo) || 0;
+                    if (ref && !rxPajak.test(ref)) {
+                        u = `${arah} ${jenis} ${ref} (Transaksi SIPLah)`;
+                    } else if (ref && rxPajak.test(ref)) {
+                        const inti = ref
+                            .replace(rxPajak, '')
+                            .replace(/\s*\(\s*Transaksi\s+SIPLah\s*\)\s*$/i, '')
+                            .trim();
+                        u = inti ? `${arah} ${jenis} ${inti} (Transaksi SIPLah)` : `${arah} ${jenis} (Transaksi SIPLah)`;
+                    } else {
+                        u = `${arah} ${jenis} (Transaksi SIPLah)`;
+                    }
+                }
 
-        if (bukti !== '' && mapBukti[bukti] !== undefined) {
-            let existing = hasilGabung[mapBukti[bukti]];
-            existing.penerimaan += terima;
-            existing.pengeluaran += keluar;
-            existing._uraianList.push(uraian);
-
-            if (!existing.kodeKegiatan && keg) existing.kodeKegiatan = keg;
-            if (!existing.kodeRekening && rek) existing.kodeRekening = rek;
-        } else {
-            if (bukti !== '') {
-                mapBukti[bukti] = hasilGabung.length;
-            }
-            hasilGabung.push({
-                tanggal: tgl,
-                kodeKegiatan: keg,
-                kodeRekening: rek,
-                noBukti: bukti,
-                _uraianList: [uraian],
-                uraian: uraian,
-                penerimaan: terima,
-                pengeluaran: keluar,
-                saldo: saldoAwal
+                row.uraian = norm(buangKodeDanEkor(u, rek, keg))
+                    .replace(/\(\s*Transaksi\s+SIPLah\s*\)\s*\(\s*Transaksi\s+SIPLah\s*\)/gi, '(Transaksi SIPLah)')
+                    .replace(/^[,;\-–—:\s]+|[,;\-–—:\s]+$/g, '')
+                    .replace(/\s+/g, ' ')
+                    .trim();
             });
-        }
-    });
 
-    // 2. Finalisasi uraian & hitung ulang saldo berjalan (sesuai urutan PDF BKU)
-    let runningSaldo = 0;
-    bkuData = hasilGabung.map(function (row) {
-        const uraianFinal = gabungkanUraianTanpaUlang(row._uraianList);
-        const terima = Number(row.penerimaan) || 0;
-        const keluar = Number(row.pengeluaran) || 0;
-
-        if (terima === 0 && keluar === 0 && row.saldo && runningSaldo === 0) {
-            runningSaldo = Number(row.saldo) || 0;
-        } else {
-            runningSaldo = runningSaldo + terima - keluar;
+            return data;
         }
 
-        const { _uraianList, ...cleanRow } = row;
-        return {
-            ...cleanRow,
-            uraian: uraianFinal,
-            penerimaan: terima,
-            pengeluaran: keluar,
-            saldo: runningSaldo
-        };
-    });
+function urutkanBkuBerurutan(data) {
+            const getPriority = function(uraian) {
+                const u = (uraian || "").toLowerCase();
+                if (/^setor\s+ppn\b/.test(u)) return 2;
+                if (/^terima\s+ppn\b/.test(u)) return 1;
+                return 0;
+            };
 
-    tampilkanTabelBku();
-    tambahLog('SUKSES! Nomor bukti digabung tanpa kata berulang, urutan sesuai PDF BKU & saldo dihitung ulang.');
-}
+            return data
+                .map(function(item, idx) { return { item: item, idx: idx }; })
+                .sort(function(a, b) {
+                    const rekA = (a.item.kodeRekening || "").trim();
+                    const rekB = (b.item.kodeRekening || "").trim();
+
+                    // Baris tanpa kode rekening (mis. Saldo Bank / Bunga) tetap di posisi semula relatif
+                    if (rekA === "" && rekB === "") return a.idx - b.idx;
+                    if (rekA === "") return -1;
+                    if (rekB === "") return 1;
+
+                    if (rekA !== rekB) {
+                        // Pertahankan urutan kemunculan pertama kode rekening di dokumen
+                        const firstA = data.findIndex(function(r) { return (r.kodeRekening || "").trim() === rekA; });
+                        const firstB = data.findIndex(function(r) { return (r.kodeRekening || "").trim() === rekB; });
+                        if (firstA !== firstB) return firstA - firstB;
+                        return rekA.localeCompare(rekB);
+                    }
+
+                    const prioA = getPriority(a.item.uraian);
+                    const prioB = getPriority(b.item.uraian);
+                    if (prioA !== prioB) return prioA - prioB;
+
+                    return a.idx - b.idx;
+                })
+                .map(function(entry) { return entry.item; });
+        }
+
+        function rapikanBku() {
+            if (typeof bersihkanUraianBkuGlobal === 'function') {
+            bersihkanUraianBkuGlobal(bkuData);
+        }
+            let hasilGabung = [];
+            let mapBukti = {};
+
+            // 1. Gabungkan baris dengan nomor bukti yang sama
+            bkuData.forEach(function(item) {
+                let tgl = (item.tanggal || "").trim();
+                let keg = (item.kodeKegiatan || "").replace(/\s+/g, "");
+                let rek = (item.kodeRekening || "").replace(/\s+/g, "");
+                let bukti = (item.noBukti || "").replace(/\s+/g, "");
+                let uraian = (item.uraian || "").replace(/\s+/g, " ").trim();
+                let terima = Number(item.penerimaan) || 0;
+                let keluar = Number(item.pengeluaran) || 0;
+
+                if (bukti !== "" && mapBukti[bukti] !== undefined) {
+                    let existing = hasilGabung[mapBukti[bukti]];
+                    existing.penerimaan += terima;
+                    existing.pengeluaran += keluar;
+
+                    if (uraian !== "") {
+                        let daftarUraian = existing.uraian
+                            .split(",")
+                            .map(function(u) { return u.trim().toLowerCase(); });
+
+                        if (daftarUraian.indexOf(uraian.toLowerCase()) === -1) {
+                            existing.uraian = existing.uraian ? (existing.uraian + ", " + uraian) : uraian;
+                        }
+                    }
+                    if (!existing.kodeKegiatan && keg) existing.kodeKegiatan = keg;
+                    if (!existing.kodeRekening && rek) existing.kodeRekening = rek;
+                } else {
+                    if (bukti !== "") {
+                        mapBukti[bukti] = hasilGabung.length;
+                    }
+                    hasilGabung.push({
+                        tanggal: tgl,
+                        kodeKegiatan: keg,
+                        kodeRekening: rek,
+                        noBukti: bukti,
+                        uraian: uraian,
+                        penerimaan: terima,
+                        pengeluaran: keluar,
+                        saldo: 0
+                    });
+                }
+            });
+
+            // 2. Kelompokkan baris pajak (Terima/Setor PPN/PPh/Pajak) tepat di bawah transaksi utamanya
+            // Aturan umum:
+            // - Jika kode rekening sama -> transaksi utama (0) -> Terima Pajak (1) -> Setor Pajak (2)
+            // - Jika kode rekening berbeda (mis. buku: Lain-lain - Buku vs Terima/Setor PPN Pengadaan Buku),
+            //   tempelkan baris pajak tepat di bawah transaksi utama pada tanggal & nominal/rekening terkait.
+            const getPriority = function(uraian) {
+                let u = (uraian || "").trim().toLowerCase();
+                if (/^setor\s+(?:ppn|pph|pajak)\b/.test(u)) return 2;
+                if (/^terima\s+(?:ppn|pph|pajak)\b/.test(u)) return 1;
+                return 0;
+            };
+
+            const isBukuUtama = (row) => {
+                const u = (row.uraian || "").toLowerCase();
+                return getPriority(u) === 0 && /buku|lain-lain\s*-\s*buku/.test(u);
+            };
+            const isBukuPajak = (row) => {
+                const u = (row.uraian || "").toLowerCase();
+                return getPriority(u) > 0 && /buku/.test(u);
+            };
+
+            let firstSeenRek = {};
+            hasilGabung.forEach(function(row, idx) {
+                let rek = (row.kodeRekening || "").trim();
+                if (rek !== "" && firstSeenRek[rek] === undefined) {
+                    firstSeenRek[rek] = idx;
+                }
+            });
+
+            let terurut = hasilGabung
+                .map(function(item, idx) { return { item: item, idx: idx }; })
+                .sort(function(a, b) {
+                    let rekA = (a.item.kodeRekening || "").trim();
+                    let rekB = (b.item.kodeRekening || "").trim();
+
+                    if (rekA === "" && rekB === "") return a.idx - b.idx;
+                    if (rekA === "") return -1;
+                    if (rekB === "") return 1;
+
+                    if (rekA !== rekB) {
+                        if (firstSeenRek[rekA] !== firstSeenRek[rekB]) {
+                            return firstSeenRek[rekA] - firstSeenRek[rekB];
+                        }
+                        return rekA.localeCompare(rekB);
+                    }
+
+                    let prioA = getPriority(a.item.uraian);
+                    let prioB = getPriority(b.item.uraian);
+                    if (prioA !== prioB) return prioA - prioB;
+
+                    return a.idx - b.idx;
+                })
+                .map(function(entry) { return entry.item; });
+
+            // Pastikan baris pajak buku (Terima/Setor PPN ... Buku ...) selalu berada tepat di bawah baris pembelian buku (Lain-lain - Buku)
+            // dan berpasangan per kode rekening / nominal: Terima PPN -> Setor PPN untuk tiap item buku.
+            const idxUtamaBuku = terurut.findIndex(isBukuUtama);
+            if (idxUtamaBuku !== -1) {
+                const pajakBuku = [];
+                const sisa = [];
+                terurut.forEach((row, idx) => {
+                    if (idx !== idxUtamaBuku && isBukuPajak(row)) {
+                        pajakBuku.push(row);
+                    } else {
+                        sisa.push(row);
+                    }
+                });
+                if (pajakBuku.length > 0) {
+                    // Kelompokkan pasangan berdasarkan kode rekening + nominal (terima/keluar), lalu urutkan Terima (1) -> Setor (2)
+                    const pairMap = new Map();
+                    const pairOrder = [];
+                    pajakBuku.forEach((row) => {
+                        const rek = (row.kodeRekening || "").trim();
+                        const nom = Math.max(Number(row.penerimaan) || 0, Number(row.pengeluaran) || 0);
+                        const key = rek ? `${rek}__${nom}` : `__nom_${nom}`;
+                        if (!pairMap.has(key)) {
+                            pairMap.set(key, []);
+                            pairOrder.push(key);
+                        }
+                        pairMap.get(key).push(row);
+                    });
+
+                    const pajakTerurut = [];
+                    pairOrder.forEach((key) => {
+                        const group = pairMap.get(key);
+                        group.sort((a, b) => {
+                            const pDiff = getPriority(a.uraian) - getPriority(b.uraian);
+                            if (pDiff !== 0) return pDiff;
+                            const uA = (a.uraian || "").toLowerCase();
+                            const uB = (b.uraian || "").toLowerCase();
+                            const tA = /^terima\b/.test(uA) ? 0 : (/^setor\b/.test(uA) ? 1 : 2);
+                            const tB = /^terima\b/.test(uB) ? 0 : (/^setor\b/.test(uB) ? 1 : 2);
+                            return tA - tB;
+                        });
+                        pajakTerurut.push(...group);
+                    });
+
+                    const posisiBaru = sisa.findIndex(isBukuUtama);
+                    sisa.splice(posisiBaru + 1, 0, ...pajakTerurut);
+                    terurut = sisa;
+                }
+            }
+
+            // 3. Hitung ulang saldo setelah urutan final
+            let runningSaldo = 0;
+            terurut.forEach(function(row) {
+                runningSaldo = runningSaldo + row.penerimaan - row.pengeluaran;
+                row.saldo = runningSaldo;
+            });
+
+            bkuData = terurut;
+            tampilkanTabelBku();
+            tambahLog("SUKSES! Nomor bukti digabung, diurutkan (Utama -> Terima PPN -> Setor PPN) & saldo dihitung ulang.");
+        }
+
 
         function hitungValidasiBku() {
             const totalTerima = bkuData.reduce((acc, r) => acc + (Number(r.penerimaan) || 0), 0);
@@ -2181,108 +2407,6 @@ if (/^5\.\d(?:\.\d{2}){4}$/.test(kodeRekening)) {
                 document.getElementById('empty-text').innerText = 'Belum Ada Data BKU';
             }
             document.getElementById('empty-state').style.display = 'block';
-        }
-
-        function eksporExcelBkuKwitansi() {
-            if (typeof XLSX === 'undefined') {
-                alert('Library Excel (XLSX) belum termuat.');
-                return;
-            }
-
-            const tabel = document.getElementById('result-table-bku') || document.querySelector('#table-wrapper-bku table') || document.querySelector('table');
-            if (!tabel) {
-                alert('Tabel BKU belum ditemukan. Silakan unggah/konversi file BKU terlebih dahulu.');
-                return;
-            }
-
-            const rows = Array.from(tabel.querySelectorAll('tbody tr'));
-            if (rows.length === 0) {
-                alert('Tidak ada data BKU untuk diekspor.');
-                return;
-            }
-
-            const headerAoA = [
-                ['Tanggal', 'Kode Kegiatan', 'Kode Rekening', 'No. Bukti', 'Uraian', 'Penerimaan', 'Pengeluaran', 'Saldo'],
-                [1, 2, 3, 4, 5, 6, 7, 8]
-            ];
-
-            const bersihkanAngka = (teks) => {
-                const s = (teks || '').toString().replace(/rp/gi, '').replace(/\s+/g, '').replace(/\./g, '').replace(',', '.').replace(/[^0-9.-]/g, '');
-                if (s === '' || s === '-') return 0;
-                const n = Number(s);
-                return Number.isNaN(n) ? 0 : n;
-            };
-
-            const dataAoA = [];
-            rows.forEach((tr) => {
-                const cells = Array.from(tr.querySelectorAll('td'));
-                if (cells.length < 8) return;
-
-                const tanggal = cells[0].innerText.trim();
-                const kodeKeg = cells[1].innerText.trim();
-                const kodeRek = cells[2].innerText.trim();
-                const noBukti = cells[3].innerText.trim();
-                const uraian = cells[4].innerText.trim();
-                const terima = bersihkanAngka(cells[5].innerText);
-                const keluar = bersihkanAngka(cells[6].innerText);
-                const saldo = bersihkanAngka(cells[7].innerText);
-
-                if (/^jumlah$/i.test(tanggal) || /^jumlah$/i.test(uraian)) return;
-                dataAoA.push([tanggal, kodeKeg, kodeRek, noBukti, uraian, terima, keluar, saldo]);
-            });
-
-            if (dataAoA.length === 0) {
-                alert('Baris transaksi BKU kosong.');
-                return;
-            }
-
-            const aoa = [...headerAoA, ...dataAoA];
-            const ws = XLSX.utils.aoa_to_sheet(aoa);
-
-            const borderTipis = {
-                top: { style: 'thin', color: { rgb: 'CBD5E1' } },
-                bottom: { style: 'thin', color: { rgb: 'CBD5E1' } },
-                left: { style: 'thin', color: { rgb: 'CBD5E1' } },
-                right: { style: 'thin', color: { rgb: 'CBD5E1' } }
-            };
-
-            const lastRow = aoa.length - 1;
-            for (let r = 0; r <= lastRow; r++) {
-                const isHeader = r <= 1;
-                for (let c = 0; c < 8; c++) {
-                    const addr = XLSX.utils.encode_cell({ r, c });
-                    if (!ws[addr]) continue;
-
-                    const isNominal = !isHeader && (c === 5 || c === 6 || c === 7);
-                    ws[addr].s = {
-                        font: { name: 'Calibri', sz: isHeader ? 11 : 10, bold: isHeader },
-                        fill: isHeader ? { fgColor: { rgb: r === 0 ? 'E2E8F0' : 'F1F5F9' } } : undefined,
-                        alignment: {
-                            vertical: 'center',
-                            horizontal: isHeader ? 'center' : (isNominal ? 'right' : (c === 4 ? 'left' : 'center')),
-                            wrapText: c === 4 || isHeader
-                        },
-                        border: borderTipis,
-                        numFmt: isNominal ? '#,##0' : undefined
-                    };
-                }
-            }
-
-            ws['!cols'] = [
-                { wch: 13 }, { wch: 14 }, { wch: 21 }, { wch: 12 }, { wch: 46 }, { wch: 15 }, { wch: 15 }, { wch: 16 }
-            ];
-            ws['!autofilter'] = { ref: 'A1:H1' };
-            ws['!freeze'] = { xSplit: 0, ySplit: 2 };
-
-            const wb = XLSX.utils.book_new();
-            XLSX.utils.book_append_sheet(wb, ws, 'Data BKU');
-
-            const npsn = (document.getElementById('bku-npsn')?.innerText || '').trim();
-            const sekolah = (document.getElementById('bku-sekolah')?.innerText || '').trim().replace(/[^a-zA-Z0-9\s-]/g, '').replace(/\s+/g, '_');
-            const bulan = (document.getElementById('bku-bulan')?.innerText || '').trim().replace(/[^a-zA-Z0-9\s-]/g, '').replace(/\s+/g, '_');
-
-            const namaFile = `BKU_Kwitansi_${npsn || 'NPSN'}_${sekolah || 'Sekolah'}_${bulan || 'Bulan'}.xlsx`;
-            XLSX.writeFile(wb, namaFile);
         }
 
         function bukaTutorial() { const m = document.getElementById('modal-tutorial'); if (m) m.style.display = 'flex'; }
