@@ -9,6 +9,27 @@
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
+    <script>
+      (function () {
+        if (window.XLSX) return;
+        const fallbacks = [
+          "https://unpkg.com/xlsx-js-style@1.2.0/dist/xlsx.bundle.js",
+          "https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"
+        ];
+        let i = 0;
+        function tryNext() {
+          if (window.XLSX || i >= fallbacks.length) return;
+          const s = document.createElement("script");
+          s.src = fallbacks[i++];
+          s.onload = () => console.log("XLSX loaded from fallback:", s.src);
+          s.onerror = tryNext;
+          document.head.appendChild(s);
+        }
+        window.addEventListener("DOMContentLoaded", () => {
+          if (!window.XLSX) tryNext();
+        });
+      })();
+    </script>
     <style>
         body {
             background-color: #034940;
@@ -1317,6 +1338,10 @@
         };
 
         function exportRkasToExcel() {
+            if (typeof XLSX === 'undefined') {
+                alert('Library Excel (XLSX) gagal dimuat dari CDN. Periksa koneksi/blokir adblock lalu refresh.');
+                return;
+            }
             if (!rkasData.length) return;
             const npsn = document.getElementById('info-npsn').innerText.trim();
             const namaSekolah = document.getElementById('info-sekolah').innerText.trim();
@@ -2277,6 +2302,10 @@ function urutkanBkuBerurutan(data) {
         }
 
         function exportBkuToExcel() {
+            if (typeof XLSX === 'undefined') {
+                alert('Library Excel (XLSX) gagal dimuat dari CDN. Periksa koneksi/blokir adblock lalu refresh.');
+                return;
+            }
             if (bkuData.length === 0) return;
 
             const npsn = document.getElementById('bku-npsn').innerText.trim();
